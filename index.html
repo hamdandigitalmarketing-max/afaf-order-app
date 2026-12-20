@@ -5,8 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#2f6b2a">
 <title>Afaf Cooking Oil Malaysia – WhatsApp Orders</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌴</text></svg>">
+<link rel="icon" type="image/png" href="icon-192.png">
 <link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Afaf Orders"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<script>window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.__dip=e})</script>
 <style>
 :root{--bg:#f6f3e4;--card:#fff;--ink:#1f2a1c;--mute:#5d6b55;--line:#d9d3b4;--green:#2f6b2a;--gold:#d8a10f;--wa:#1fa855;--err:#b3261e;color-scheme:light;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -58,10 +62,51 @@ body.locked header,body.locked nav,body.locked main{display:none}
 .authbox .logo{font-size:42px;text-align:center}
 .err{color:var(--err);font-size:13px;min-height:18px}
 a.lnk{color:var(--green);cursor:pointer;text-decoration:underline;font-size:14px}
+/* ---------- Logo ---------- */
+header img.logo{flex:none;width:46px;height:46px;object-fit:contain;background:#fffaf0;border-radius:12px;padding:3px}
+.authbox img.logo{display:block;width:104px;height:104px;margin:0 auto 6px;object-fit:contain;background:#fffaf0;border-radius:18px;padding:6px}
+@media (max-width:480px){header img.logo{width:40px;height:40px}}
+@media (max-height:480px) and (orientation:landscape){header img.logo{width:34px;height:34px}}
+/* ---------- Install button ---------- */
+.inst{background:var(--gold);color:#1f1a05;border:0;border-radius:12px;padding:6px 12px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}
+.inst[hidden]{display:none!important}
+.ov{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto}
+.ov[hidden]{display:none}
+.ov ol{padding-left:20px;margin:8px 0}
+/* ---------- Responsive: phones, tablets, laptops, large screens ---------- */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{overflow-x:hidden;min-height:100vh;min-height:100dvh}
+button,nav button,.chips button{touch-action:manipulation}
+header{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+nav{padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right));scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+main{padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}
+img,video,canvas,svg{max-width:100%;height:auto}
+.order,pre,.muted,.branchbox{overflow-wrap:anywhere}
+.btn,nav button{min-height:42px}.chips button{min-height:36px}
+#toast{max-width:90vw;text-align:center}
+@media (max-width:480px){
+ header{gap:8px}header .logo{font-size:26px}header p{font-size:12px}
+ .btns .btn{flex:1 1 calc(50% - 8px);margin-right:6px;padding:11px 10px}
+ .item{grid-template-columns:1fr 1fr}.item>div:last-child{grid-column:1/-1}
+ .total{font-size:22px}.stats{grid-template-columns:repeat(2,1fr)}
+}
+@media (max-width:380px){.stock{grid-template-columns:1fr 70px 70px;gap:6px}.btns .btn{flex:1 1 100%;margin-right:0}nav button{padding:8px 11px;font-size:14px}}
+@media (min-width:700px){
+ main{max-width:980px;padding-top:16px;padding-bottom:16px}section{padding:20px}
+ nav{justify-content:center;flex-wrap:wrap;overflow-x:visible}
+ .item{grid-template-columns:1.2fr 1fr 1.3fr}.stats{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+}
+@media (min-width:1100px){
+ body{font-size:16px}main{max-width:1120px}.row{gap:16px}h2{font-size:20px}
+ header{padding-left:max(24px,calc((100% - 1120px)/2));padding-right:max(24px,calc((100% - 1120px)/2))}
+}
+@media (min-width:1500px){main{max-width:1280px}header{padding-left:calc((100% - 1280px)/2);padding-right:calc((100% - 1280px)/2)}}
+@media (max-height:480px) and (orientation:landscape){header{padding-top:6px;padding-bottom:6px}header .logo{font-size:22px}header p{display:none}nav{position:static}}
+@media print{header,nav,#toast,.ov{display:none!important}}
 </style>
 </head>
 <body class="locked">
-<header><div class="logo">🌴</div><div><h1>Afaf Cooking Oil Malaysia</h1><p id="hSub">WhatsApp Branch Order Dispatcher – Pakistan</p></div><span id="net">● Online</span><button type="button" id="logout" hidden>Logout</button></header>
+<header><img class="logo" src="logo.png" alt="Afaf Cooking Oil logo" width="46" height="46"><div><h1>Afaf Cooking Oil Malaysia</h1><p id="hSub">WhatsApp Branch Order Dispatcher – Pakistan</p></div><span id="net">● Online</span><button type="button" class="inst" hidden>⬇️ Install App</button><button type="button" id="logout" hidden>Logout</button></header>
 <nav>
 <button data-t="new" class="on">📦 New Order</button><button data-t="orders">📋 Records</button><button data-t="stock">🛢️ Stock</button><button data-t="branches">🏪 Branches</button><button data-t="settings">⚙️ Settings</button>
 </nav>
@@ -124,7 +169,7 @@ a.lnk{color:var(--green);cursor:pointer;text-decoration:underline;font-size:14px
 <div class="btns"><button type="button" class="btn" id="pwSave">Change Password</button></div></div>
 </section>
 </main>
-<div id="auth" hidden><div class="authbox"><div class="logo">🌴</div><h2 id="aTitle" style="justify-content:center"></h2><p class="muted" id="aSub"></p>
+<div id="auth" hidden><div style="max-width:420px;margin:0 auto 12px;text-align:center"><button type="button" class="inst" hidden>⬇️ Install App on this device</button></div><div class="authbox"><img class="logo" src="logo.png" alt="Afaf Cooking Oil logo" width="46" height="46"><h2 id="aTitle" style="justify-content:center"></h2><p class="muted" id="aSub"></p>
 <div id="aLogin"><label>Username</label><input id="aUser" autocomplete="username" autocapitalize="off"><label>Password</label><input id="aPass" type="password" autocomplete="current-password">
 <div id="aP2w" hidden><label>Confirm password</label><input id="aPass2" type="password" autocomplete="new-password"></div>
 <div id="aRem"><label style="display:flex;align-items:center;gap:8px;margin:12px 0 0;font-size:14px;color:var(--ink)"><input type="checkbox" id="aRemember" style="width:auto;margin:0"> Remember me on this device</label>
@@ -135,6 +180,7 @@ a.lnk{color:var(--green);cursor:pointer;text-decoration:underline;font-size:14px
 <div id="aCodeBox" hidden><label>Paste the setup code</label><textarea id="aCode" placeholder="AFAF1:…"></textarea><div class="err" id="aErr2"></div><button type="button" class="btn" id="aImp" style="width:100%;margin:6px 0 0">Import account</button><p><a class="lnk" id="aBack">Back to login</a></p></div>
 </div></div>
 <div id="toast"></div>
+<div class="ov" id="instHelp" hidden><div class="authbox" style="max-width:380px;width:100%"><h2>📲 Install Afaf Orders</h2><div id="instTxt"></div><div class="btns"><button type="button" class="btn" id="instClose">Got it</button></div></div></div>
 <script>
 const PRODUCTS=[{k:"10",name:"Jerrycan 10 Litres"},{k:"20",name:"Jerrycan 20 Litres"}];
 const DEF=[
@@ -292,7 +338,7 @@ async function stockMove(o,sign){try{const sk=st(o.branch);(o.items||[]).forEach
 async function setStatus(o,k){
  if(!can("status"))return toast("Only admin can change order status");
  const was=o.status||"ordered",save=()=>updOrder(o).then(renderOrders,()=>toast("Could not update status"));
- const post=m=>{const br=branches.find(x=>x.name===o.branch),u=waUrl(br?br.wa:"",m);const w=window.open(u,"_blank");if(!w)location.href=u};
+ const post=m=>{const br=branches.find(x=>x.name===o.branch),u=waUrl(br?br.wa:"",m);waCopy(m);const w=window.open(u,"_blank");if(!w)location.href=u};
  if(k==="done"){const by=prompt(o.method==="pickup"?"Collected by (name):":"Received by (name):",o.receivedBy||o.customer||"");if(by===null)return;
   post(doneMsg(o,by.trim()));if(was==="cancelled")await stockMove(o,-1);
   o.status="done";delete o.reason;o.receivedBy=by.trim();o.doneDate=new Date().toISOString();return save()}
@@ -358,7 +404,11 @@ function pendingMsg(branch,list){
    ⏳ Pending`).join("\n\n")+`
 
 Please deliver these orders.`}
-const waUrl=(num,t)=>(num?`https://api.whatsapp.com/send?phone=${num}`:"https://api.whatsapp.com/send?")+(num?"&":"")+"text="+encodeURIComponent(t);
+const isMobileUA=/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+const waText=t=>String(t).normalize("NFC").replace(/[\uFEFF\u200B]/g,"").replace(/\u{1F3F7}\uFE0F?/gu,"\u{1F516}").replace(/([\u{1F6E2}\u26A0])\uFE0F?/gu,"$1\uFE0F");
+const waCopy=t=>{if(isMobileUA)return;try{navigator.clipboard.writeText(waText(t)).then(()=>toast("Message copied ✓ If any icon looks wrong in WhatsApp, press Ctrl+V"),()=>{})}catch(e){}};
+const waUrl=(num,t)=>{const msg=waText(t);
+ return(isMobileUA?"https://api.whatsapp.com/send?":"https://web.whatsapp.com/send?")+(num?"phone="+num+"&":"")+"text="+encodeURIComponent(msg)};
 
 async function saveOrder(sendWa,printIt){
  const{t,tot,b,a,it}=ticket();
@@ -366,7 +416,7 @@ async function saveOrder(sendWa,printIt){
  if(!it.length)return toast("Enter a quantity for at least one jerrycan");
  const url=waUrl(b.wa,t);
  const pw=printIt?window.open("","_blank"):null;let newId;
- const win=sendWa?window.open(url,"_blank"):null; /* opened right away so the browser doesn't block it */
+ const win=sendWa?(waCopy(t),window.open(url,"_blank")):null; /* opened right away so the browser doesn't block it */
  try{
   const s=st(b.name);it.forEach(i=>s[i.k]-=i.qty);await putSet("stock",stock);
   newId=await addOrder({date:new Date().toISOString(),customer:$("cName").value.trim(),phone:$("cPhone").value.trim(),type:$("cType").value,delivery:$("cDate").value,ntn:$("cNtn").value.trim(),area:a.area||"",coords:a.c||null,address:$("addr").value.trim(),items:it,total:tot,currency,payment:$("pay").value,notes:$("notes").value.trim(),branch:b.name,method:"delivery",status:"pending",sent:sendWa,ticket:t});
@@ -400,8 +450,8 @@ async function renderOrders(){
  $("olist").querySelectorAll("[data-rc]").forEach(b=>b.onclick=()=>{const o=find(b.dataset.rc);if(o)printReceipt(o,window.open("","_blank"))});
  $("olist").querySelectorAll("[data-st]").forEach(b=>b.onclick=()=>{const[id,k]=b.dataset.st.split("|"),o=find(id);if(o)setStatus(o,k)});
  $("undel").querySelectorAll("[data-pl]").forEach(b=>b.onclick=()=>{const n=b.dataset.pl,br=branches.find(x=>x.name===n),l=undel.filter(o=>o.branch===n);
-  const u=waUrl(br?br.wa:"",pendingMsg(n,l));const w=window.open(u,"_blank");if(!w)location.href=u});
- $("olist").querySelectorAll("[data-re]").forEach(b=>b.onclick=()=>{const o=find(b.dataset.re),br=branches.find(x=>x.name===o.branch);const u=waUrl(br?br.wa:"",cleanTicket(o.ticket));if(!window.open(u,"_blank"))location.href=u})}
+  const pm=pendingMsg(n,l),u=waUrl(br?br.wa:"",pm);waCopy(pm);const w=window.open(u,"_blank");if(!w)location.href=u});
+ $("olist").querySelectorAll("[data-re]").forEach(b=>b.onclick=()=>{const o=find(b.dataset.re),br=branches.find(x=>x.name===o.branch);const tk=cleanTicket(o.ticket),u=waUrl(br?br.wa:"",tk);waCopy(tk);if(!window.open(u,"_blank"))location.href=u})}
 $("q").oninput=renderOrders;
 $("clear").onclick=async()=>{if(confirm("Delete ALL records on this device? Download a backup first if you need them.")){await clearOrders();renderOrders();toast("All records deleted")}};
 function download(name,text,type){const u=URL.createObjectURL(new Blob([text],{type})),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
@@ -598,6 +648,33 @@ $("pwSave").onclick=async()=>{const o=$("pwOld").value,n=$("pwNew").value;
  const nu=await mkUser(me.username,n,me.role,me.branch);me.salt=nu.salt;me.alg=nu.alg;me.hash=nu.hash;await saveUsers();
  $("pwOld").value="";$("pwNew").value="";toast("Password changed ✓")};
 
+/* ---------- Install app button ---------- */
+let dip=window.__dip||null,instDismissed=false;
+const mq=q=>window.matchMedia?window.matchMedia(q).matches:false;
+const isStd=()=>mq("(display-mode: standalone)")||mq("(display-mode: fullscreen)")||mq("(display-mode: minimal-ui)")||navigator.standalone===true;
+const UA=navigator.userAgent,isIOS=/iPad|iPhone|iPod/.test(UA)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+const hasBIP="onbeforeinstallprompt"in window;
+function syncInst(){const show=!isStd()&&!LS.get("installed")&&(!!dip||instDismissed||!hasBIP||isIOS);document.querySelectorAll(".inst").forEach(b=>b.hidden=!show)}
+function instHelp(){let t;
+ if(isIOS)t="<ol><li>Open this page in <b>Safari</b>.</li><li>Tap the <b>Share</b> button (the square with an up arrow).</li><li>Choose <b>Add to Home Screen</b>, then tap <b>Add</b>.</li></ol>";
+ else if(/Android/.test(UA))t="<ol><li>Open the browser menu <b>⋮</b>.</li><li>Tap <b>Install app</b> or <b>Add to Home screen</b>.</li></ol>";
+ else if(/Firefox/.test(UA))t="Firefox on a computer cannot install apps. Open this page in <b>Chrome</b> or <b>Edge</b> and use the Install button.";
+ else t="<ol><li>In Chrome or Edge, click the install icon <b>⊕</b> in the address bar, or open the menu and choose <b>Install Afaf Orders</b>.</li><li>In Safari on a Mac: <b>File → Add to Dock</b>.</li></ol>";
+ $("instTxt").innerHTML=t;$("instHelp").hidden=false}
+async function doInstall(){
+ if(!dip)return instHelp();
+ const e=dip;dip=null;
+ try{e.prompt();const r=await e.userChoice;if(r&&r.outcome!=="accepted")instDismissed=true}catch(x){instDismissed=true}
+ syncInst()}
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();dip=e;LS.set("installed",false);syncInst()});
+window.addEventListener("appinstalled",()=>{dip=null;LS.set("installed",true);syncInst();toast("App installed ✓")});
+if(dip)LS.set("installed",false);
+try{const m=window.matchMedia("(display-mode: standalone)");m.addEventListener?m.addEventListener("change",syncInst):m.addListener&&m.addListener(syncInst)}catch(e){}
+document.querySelectorAll(".inst").forEach(b=>b.onclick=doInstall);
+$("instClose").onclick=()=>{$("instHelp").hidden=true};
+$("instHelp").onclick=e=>{if(e.target===$("instHelp"))$("instHelp").hidden=true};
+if(isStd())LS.set("installed",true);
+syncInst();
 /* ---------- Receipt settings ---------- */
 $("rcW").onchange=()=>{LS.set("paper",+$("rcW").value);toast("Paper width saved ✓")};
 $("rcF").oninput=()=>LS.set("rfoot",$("rcF").value.trim());
