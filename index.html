@@ -111,7 +111,7 @@ img,video,canvas,svg{max-width:100%;height:auto}
 <button data-t="new" class="on">📦 New Order</button><button data-t="orders">📋 Records</button><button data-t="stock">🛢️ Stock</button><button data-t="branches">🏪 Branches</button><button data-t="settings">⚙️ Settings</button>
 </nav>
 <main>
-<section id="new" class="on">
+<section id="new" class="on"><p class="muted" id="noOrd" hidden>🔒 Only the admin can create orders. Ask the admin if you need this right.</p>
 <h2>📦 New Order</h2>
 <div class="row"><div><label>Customer / Shop Name</label><input id="cName"></div><div><label id="phLbl">Phone (Pakistan)</label><input id="cPhone" type="tel" placeholder="03xx xxxxxxx"></div></div>
 <details><summary>➕ More details (customer type, delivery date, NTN)</summary>
@@ -132,13 +132,13 @@ img,video,canvas,svg{max-width:100%;height:auto}
 </section>
 
 <section id="orders">
-<h2>📋 Order Records <span class="muted">saved on this device</span></h2>
+<h2>📋 Order Records <span class="muted">shared online</span></h2>
 <div class="stats" id="stats"></div>
 <div id="undel"></div>
 <input id="q" placeholder="Search customer, phone, branch…">
 <div id="olist"></div>
 <div class="adm"><h2 style="margin-top:18px">💾 Backup</h2>
-<p class="muted">Records stay on this device only. Download a backup to move them to another phone or keep them safe.</p>
+<p class="muted">Records are stored online and shared with the admin. Download a backup to keep a copy.</p>
 <div class="btns"><button class="btn" id="expJson">Download Backup (.json)</button><button class="btn ghost" id="expCsv">Export to Excel (.csv)</button><button class="btn ghost" id="impBtn">Restore Backup</button><input type="file" id="imp" accept=".json,application/json" hidden><button class="btn x" id="clear" style="margin-top:6px">Delete All Records</button></div></div>
 </section>
 
@@ -157,7 +157,7 @@ img,video,canvas,svg{max-width:100%;height:auto}
 <div class="row"><div><label>Country</label><input id="ctrName" maxlength="40" placeholder="e.g. Afghanistan"></div><div><label>Currency code or symbol</label><input id="ctrCur" maxlength="8" placeholder="e.g. AFN"></div></div>
 <div class="btns"><button type="button" class="btn" id="ctrAdd">Add Country</button></div></div>
 <div class="adm" id="acct"><h2 style="margin-top:18px">👥 Accounts</h2>
-<p class="muted">Create a login for each branch operator. An operator only sees and sends orders for their own branch. Send the operator the login details and the setup code, so the account also works on their own phone.</p>
+<p class="muted">Create a login for each branch user. They sign in with only a username and password on any phone or laptop, and see only their own branch. By default they can only view. Tick the boxes to allow a user to change things.</p>
 <div class="row"><div><label>Account type</label><select id="uRole"><option value="operator">Branch Operator</option><option value="admin">Admin</option></select></div><div id="uBrWrap"><label>Branch</label><select id="uBr"></select></div></div>
 <div class="row"><div><label>Username</label><input id="uName" autocapitalize="off" autocomplete="off"></div><div><label>Password</label><input id="uPass" autocomplete="off" placeholder="min 6 characters"></div></div>
 <div class="btns"><button type="button" class="btn" id="uMake">Create Account</button><button type="button" class="btn ghost" id="uGen">Generate username &amp; password</button><button type="button" class="btn" id="uAll">Generate operators for all branches</button></div>
@@ -172,12 +172,12 @@ img,video,canvas,svg{max-width:100%;height:auto}
 <div id="auth" hidden><div style="max-width:420px;margin:0 auto 12px;text-align:center"><button type="button" class="inst" hidden>⬇️ Install App on this device</button></div><div class="authbox"><img class="logo" src="logo.png" alt="Afaf Cooking Oil logo" width="46" height="46"><h2 id="aTitle" style="justify-content:center"></h2><p class="muted" id="aSub"></p>
 <div id="aLogin"><label>Username</label><input id="aUser" autocomplete="username" autocapitalize="off"><label>Password</label><input id="aPass" type="password" autocomplete="current-password">
 <div id="aP2w" hidden><label>Confirm password</label><input id="aPass2" type="password" autocomplete="new-password"></div>
-<div id="aRem"><label style="display:flex;align-items:center;gap:8px;margin:12px 0 0;font-size:14px;color:var(--ink)"><input type="checkbox" id="aRemember" style="width:auto;margin:0"> Remember me on this device</label>
-<div class="muted" style="margin-top:2px">The username and password are saved on this phone only. Use this only on your own device.</div>
+<div id="aSetupW" hidden><label>Setup code</label><input id="aSetup" autocapitalize="characters" autocomplete="off" placeholder="XXXXX-XXXXX"></div>
+<div id="aRem"><label style="display:flex;align-items:center;gap:8px;margin:12px 0 0;font-size:14px;color:var(--ink)"><input type="checkbox" id="aRemember" style="width:auto;margin:0"> Keep me logged in on this device</label>
+<div class="muted" style="margin-top:2px">You stay logged in until you press Logout. Use this only on your own device.</div>
 <p style="margin:8px 0 0"><a class="lnk" id="aNew" hidden>New login: use a different username and password</a></p></div>
 <div class="err" id="aErr"></div><button type="button" class="btn" id="aGo" style="width:100%;margin:6px 0 0">Login</button>
-<p><a class="lnk" id="aToCode">Branch operator? Import the setup code from your admin</a></p></div>
-<div id="aCodeBox" hidden><label>Paste the setup code</label><textarea id="aCode" placeholder="AFAF1:…"></textarea><div class="err" id="aErr2"></div><button type="button" class="btn" id="aImp" style="width:100%;margin:6px 0 0">Import account</button><p><a class="lnk" id="aBack">Back to login</a></p></div>
+<p><a class="lnk" id="aToCode">Owner? First-time setup</a></p></div>
 </div></div>
 <div id="toast"></div>
 <div class="ov" id="instHelp" hidden><div class="authbox" style="max-width:380px;width:100%"><h2>📲 Install Afaf Orders</h2><div id="instTxt"></div><div class="btns"><button type="button" class="btn" id="instClose">Got it</button></div></div></div>
@@ -199,20 +199,75 @@ const money=(n,c=currency)=>(cleanCur(c)?cleanCur(c)+" ":"")+(+n||0).toLocaleStr
 const cleanTicket=t=>String(t||"").replace(/(@ |= |Total: )Rs\. /g,"$1");
 function toast(m){const t=$("toast");t.textContent=m;t.style.display="block";clearTimeout(t._h);t._h=setTimeout(()=>t.style.display="none",2200)}
 
-/* ---------- On-device database: IndexedDB, with localStorage fallback ---------- */
-let db=null;
+/* ---------- Shared online database (Supabase). All devices see the same data. ---------- */
+const SB_URL="https://cgbzrtjhphnxntdfjnzy.supabase.co",SB_KEY="sb_publishable_5LNiiMrNngDguoyJTJe38w_Qymrr-7U",MAIL="@afaf-orders.com";
 const LS={get(k){try{return JSON.parse(localStorage.getItem("afaf_"+k))}catch(e){return null}},set(k,v){try{localStorage.setItem("afaf_"+k,JSON.stringify(v))}catch(e){}}};
-function openDB(){return new Promise((res,rej)=>{if(!window.indexedDB)return rej();const r=indexedDB.open("afaf_db",1);
- r.onupgradeneeded=()=>{const d=r.result;if(!d.objectStoreNames.contains("orders"))d.createObjectStore("orders",{keyPath:"id",autoIncrement:true});if(!d.objectStoreNames.contains("settings"))d.createObjectStore("settings")};
- r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
-function tx(store,mode,fn){return new Promise((res,rej)=>{const t=db.transaction(store,mode),r=fn(t.objectStore(store));t.oncomplete=()=>res(r?r.result:undefined);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)})}
-const getSet=k=>db?tx("settings","readonly",s=>s.get(k)):Promise.resolve(LS.get(k));
-const putSet=(k,v)=>db?tx("settings","readwrite",s=>s.put(v,k)):Promise.resolve(LS.set(k,v));
-const allOrders=()=>db?tx("orders","readonly",s=>s.getAll()):Promise.resolve(LS.get("orders")||[]);
-function addOrder(o){if(db)return tx("orders","readwrite",s=>s.add(o));const l=LS.get("orders")||[];o.id=l.reduce((m,x)=>Math.max(m,x.id),0)+1;l.push(o);LS.set("orders",l);return Promise.resolve(o.id)}
-function updOrder(o){if(db)return tx("orders","readwrite",s=>s.put(o));LS.set("orders",(LS.get("orders")||[]).map(x=>x.id===o.id?o:x));return Promise.resolve()}
-function delOrder(id){if(db)return tx("orders","readwrite",s=>s.delete(id));LS.set("orders",(LS.get("orders")||[]).filter(o=>o.id!==id));return Promise.resolve()}
-function clearOrders(){if(db)return tx("orders","readwrite",s=>s.clear());LS.set("orders",[]);return Promise.resolve()}
+let sess=null;
+try{sess=LS.get("sb")||JSON.parse(sessionStorage.getItem("afaf_sb")||"null")}catch(e){}
+function saveSess(s){sess=s;try{if(!s){LS.set("sb",null);sessionStorage.removeItem("afaf_sb")}else if(LS.get("keep")===false){sessionStorage.setItem("afaf_sb",JSON.stringify(s));LS.set("sb",null)}else LS.set("sb",s)}catch(e){}}
+function setSess(j){saveSess({at:j.access_token,rt:j.refresh_token,exp:Date.now()+(j.expires_in||3600)*1000-60000,uid:(j.user&&j.user.id)||(sess&&sess.uid)})}
+const errMsg=e=>{const m=String((e&&e.message)||e||"");if(e&&e.net)return"No internet connection. Please try again.";if(/row-level security|not allowed|permission denied|42501/i.test(m)||(e&&e.status===403))return"Only the admin can do this";return m||"Something went wrong"};
+async function http(url,opt){try{return await fetch(url,opt)}catch(x){throw Object.assign(new Error("No internet connection"),{net:true})}}
+async function refreshSess(){
+ if(!sess||!sess.rt)throw Object.assign(new Error("Please log in again"),{auth:true});
+ const r=await http(SB_URL+"/auth/v1/token?grant_type=refresh_token",{method:"POST",headers:{apikey:SB_KEY,"Content-Type":"application/json"},body:JSON.stringify({refresh_token:sess.rt})});
+ const j=await r.json().catch(()=>({}));
+ if(!r.ok||!j.access_token){if(r.status>=400&&r.status<500){saveSess(null);throw Object.assign(new Error("Please log in again"),{auth:true})}throw new Error("The server is busy. Please try again.")}
+ setSess(j)}
+async function api(path,o={}){
+ if(sess&&Date.now()>sess.exp)await refreshSess();
+ const mk=()=>({method:o.method||"GET",headers:{apikey:SB_KEY,Authorization:"Bearer "+(sess?sess.at:SB_KEY),...(o.body!==undefined?{"Content-Type":"application/json"}:{}),...(o.prefer?{Prefer:o.prefer}:{})},body:o.body!==undefined?JSON.stringify(o.body):undefined});
+ let r=await http(SB_URL+path,mk());
+ if(r.status===401&&sess){await refreshSess();r=await http(SB_URL+path,mk())}
+ const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch(e){}
+ if(!r.ok)throw Object.assign(new Error((j&&(j.message||j.msg||j.error_description||j.error))||("Error "+r.status)),{status:r.status});
+ return j}
+async function fetchAll(path){let all=[],off=0;for(;;){const p=await api(path+(path.includes("?")?"&":"?")+"limit=1000&offset="+off);all=all.concat(p||[]);if(!p||p.length<1000)break;off+=1000}return all}
+async function fn(action,body){
+ if(sess&&Date.now()>sess.exp)await refreshSess();
+ const r=await http(SB_URL+"/functions/v1/manage-users",{method:"POST",headers:{apikey:SB_KEY,Authorization:"Bearer "+(sess?sess.at:SB_KEY),"Content-Type":"application/json"},body:JSON.stringify({action,...body})});
+ const j=await r.json().catch(()=>({}));if(!r.ok||j.error)throw new Error(j.error||("Error "+r.status));return j}
+const encv=encodeURIComponent;
+const mustChange=r=>{if(!r||!r.length)throw new Error("Not allowed: only the admin can change this")};
+
+/* orders */
+async function allOrders(){const rows=await fetchAll("/rest/v1/orders?select=id,data&order=id.desc");return rows.map(r=>({...r.data,id:r.id}))}
+async function addOrder(o){const d={...o};delete d.id;const r=await api("/rest/v1/orders",{method:"POST",body:{branch:d.branch||"",status:d.status||"ordered",data:d},prefer:"return=representation"});mustChange(r);return r[0].id}
+async function updOrder(o){const d={...o};delete d.id;mustChange(await api("/rest/v1/orders?id=eq."+encv(o.id),{method:"PATCH",body:{data:d},prefer:"return=representation"}))}
+async function delOrder(id){mustChange(await api("/rest/v1/orders?id=eq."+encv(id),{method:"DELETE",prefer:"return=representation"}))}
+async function clearOrders(){await api("/rest/v1/orders?id=gt.0",{method:"DELETE",prefer:"return=minimal"})}
+
+/* branches, stock, settings */
+async function saveBranches(list,opt={}){
+ if(isAdmin()){
+  await api("/rest/v1/branches?on_conflict=name",{method:"POST",body:list.map((b,i)=>({name:b.name,pos:i,data:b})),prefer:"resolution=merge-duplicates,return=minimal"});
+  if(opt.prune!==false){const old=await api("/rest/v1/branches?select=name"),keep=new Set(list.map(b=>b.name));
+   for(const r of old)if(!keep.has(r.name)){await api("/rest/v1/branches?name=eq."+encv(r.name),{method:"DELETE"});await api("/rest/v1/stock?branch=eq."+encv(r.name),{method:"DELETE"})}}
+ }else if(can("branches")){
+  for(const b of list.filter(x=>x.name===me.branch))mustChange(await api("/rest/v1/branches?name=eq."+encv(b.name),{method:"PATCH",body:{data:b},prefer:"return=representation"}))
+ }else throw new Error("Not allowed: only the admin can change this")}
+async function saveStockCell(branch,k,qty){mustChange(await api("/rest/v1/stock?on_conflict=branch,product",{method:"POST",body:[{branch,product:k,qty}],prefer:"resolution=merge-duplicates,return=representation"}))}
+async function saveStockAll(obj){const rows=[];Object.keys(obj||{}).forEach(b=>{if(isAdmin()||b===(me&&me.branch))Object.keys(obj[b]||{}).forEach(k=>rows.push({branch:b,product:k,qty:Math.round(+obj[b][k]||0)}))});
+ if(rows.length)await api("/rest/v1/stock?on_conflict=branch,product",{method:"POST",body:rows,prefer:"resolution=merge-duplicates,return=minimal"})}
+async function saveSetting(k,v){if(!isAdmin())return;await api("/rest/v1/app_settings?on_conflict=key",{method:"POST",body:{key:k,value:v},prefer:"resolution=merge-duplicates,return=minimal"})}
+async function putSet(k,v){
+ if(k==="branches")return saveBranches(v);
+ if(k==="stock")return saveStockAll(v);
+ if(k==="countries"||k==="country")return saveSetting(k,v)}
+
+async function pullStock(){const rows=await fetchAll("/rest/v1/stock?select=branch,product,qty"),s={};rows.forEach(r=>{(s[r.branch]||(s[r.branch]={}))[r.product]=r.qty});stock=s}
+async function loadMe(){
+ const r=await api("/rest/v1/profiles?id=eq."+encv(sess.uid)+"&select=id,username,role,branch,perms");
+ if(!r||!r.length)throw Object.assign(new Error("This account is not set up. Please ask the admin."),{auth:true});
+ me=r[0]}
+async function pull(){
+ const[br,sk,se]=await Promise.all([fetchAll("/rest/v1/branches?select=name,data&order=pos.asc"),fetchAll("/rest/v1/stock?select=branch,product,qty"),fetchAll("/rest/v1/app_settings?select=key,value")]);
+ branches=br.map(r=>({...r.data,name:r.name}));
+ const s={};sk.forEach(r=>{(s[r.branch]||(s[r.branch]={}))[r.product]=r.qty});stock=s;
+ const g=k=>{const x=se.find(r=>r.key===k);return x?x.value:undefined},cs=g("countries"),cn=g("country");
+ if(Array.isArray(cs)){const ok=cs.filter(c=>c&&c.name).map(c=>({name:String(c.name),cur:cleanCur(c.cur)}));if(ok.length)countries=ok}
+ if(typeof cn==="string")country=cn;
+ if(isAdmin())users=await fetchAll("/rest/v1/profiles?select=id,username,role,branch,perms&order=created_at.asc");else users=[]}
 
 /* ---------- Tabs ---------- */
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
@@ -243,7 +298,7 @@ function renderBranchInfo(){
 function renderStock(){
  $("stNote").hidden=can("stock");
  $("slist").innerHTML=branches.filter(b=>!isOp()||b.name===me.branch).map(b=>`<div class="stock"><span>${esc(b.name)}</span>`+PRODUCTS.map(p=>`<input type="number" inputmode="numeric" aria-label="${esc(b.name)} ${p.name}" data-b="${esc(b.name)}" data-k="${p.k}" value="${st(b.name)[p.k]}"${can("stock")?"":" disabled"}>`).join("")+`</div>`).join("");
- $("slist").querySelectorAll("input").forEach(i=>i.onchange=async()=>{if(!can("stock")){renderStock();return toast("Only admin can change stock")}st(i.dataset.b)[i.dataset.k]=parseInt(i.value)||0;await putSet("stock",stock);toast("Stock saved ✓");update()})}
+ $("slist").querySelectorAll("input").forEach(i=>i.onchange=async()=>{if(!can("stock")){renderStock();return toast("Only admin can change stock")}const v=parseInt(i.value)||0;try{await saveStockCell(i.dataset.b,i.dataset.k,v);st(i.dataset.b)[i.dataset.k]=v;toast("Stock saved ✓");update()}catch(e){try{await pullStock()}catch(x){}renderStock();toast(errMsg(e))}})}
 function renderAllBranches(){renderChips();renderSelects();renderBranchInfo();renderStock()}
 
 /* ---------- Order form ---------- */
@@ -332,12 +387,12 @@ ${(o.items||[]).map(i=>`• ${i.name} × ${i.qty}`).join("\n")}
 
 💰 Total: ${money(o.total,o.currency||"")}
 💳 Payment: ${o.payment||"-"}`}
-const stBtns=o=>{if(!can("status"))return `<div class="muted" style="width:100%">Status: ${stHtml(o)} • only the admin can change it</div>`;const cur=o.status||"ordered";
+const stBtns=o=>{if(!can("status"))return `<div class="muted" style="width:100%">Status: ${stHtml(o)} • only the admin can change it</div>`;const cur=(!o.status||o.status==="pending")?"ordered":o.status;
  return [["ordered","📦 Ordered","ghost"],["done",o.method==="pickup"?"✅ Collected":"✅ Delivered","wa"],["cancelled","❌ Cancelled","x"],["shifted","🔄 Shifted","ghost"]].map(([k,l,c])=>`<button type="button" class="btn ${c}${cur===k?" cur":""}"${c==="x"?` style="padding:11px 16px;margin:6px 6px 0 0"`:""} data-st="${o.id}|${k}">${cur===k?"● ":""}${l}</button>`).join("")};
-async function stockMove(o,sign){try{const sk=st(o.branch);(o.items||[]).forEach(i=>{sk[i.k]=(sk[i.k]||0)+sign*i.qty});await putSet("stock",stock);renderStock();update()}catch(e){}}
+async function stockMove(){try{await pullStock()}catch(e){}} /* stock now moves automatically on the server */
 async function setStatus(o,k){
  if(!can("status"))return toast("Only admin can change order status");
- const was=o.status||"ordered",save=()=>updOrder(o).then(renderOrders,()=>toast("Could not update status"));
+ const was=(!o.status||o.status==="pending")?"ordered":o.status,save=()=>updOrder(o).then(async()=>{try{await pullStock()}catch(e){}renderStock();update();await renderOrders()},e=>{toast(errMsg(e));return renderOrders()});
  const post=m=>{const br=branches.find(x=>x.name===o.branch),u=waUrl(br?br.wa:"",m);waCopy(m);const w=window.open(u,"_blank");if(!w)location.href=u};
  if(k==="done"){const by=prompt(o.method==="pickup"?"Collected by (name):":"Received by (name):",o.receivedBy||o.customer||"");if(by===null)return;
   post(doneMsg(o,by.trim()));if(was==="cancelled")await stockMove(o,-1);
@@ -411,6 +466,7 @@ const waUrl=(num,t)=>{const msg=waText(t);
  return(isMobileUA?"https://api.whatsapp.com/send?":"https://web.whatsapp.com/send?")+(num?"phone="+num+"&":"")+"text="+encodeURIComponent(msg)};
 
 async function saveOrder(sendWa,printIt){
+ if(!can("orders"))return toast("Only the admin can create orders");
  const{t,tot,b,a,it}=ticket();
  if(!b)return toast("Assign a branch first");
  if(!it.length)return toast("Enter a quantity for at least one jerrycan");
@@ -418,9 +474,9 @@ async function saveOrder(sendWa,printIt){
  const pw=printIt?window.open("","_blank"):null;let newId;
  const win=sendWa?(waCopy(t),window.open(url,"_blank")):null; /* opened right away so the browser doesn't block it */
  try{
-  const s=st(b.name);it.forEach(i=>s[i.k]-=i.qty);await putSet("stock",stock);
   newId=await addOrder({date:new Date().toISOString(),customer:$("cName").value.trim(),phone:$("cPhone").value.trim(),type:$("cType").value,delivery:$("cDate").value,ntn:$("cNtn").value.trim(),area:a.area||"",coords:a.c||null,address:$("addr").value.trim(),items:it,total:tot,currency,payment:$("pay").value,notes:$("notes").value.trim(),branch:b.name,method:"delivery",status:"pending",sent:sendWa,ticket:t});
- }catch(e){if(pw)pw.close();toast("Could not save on this device");return}
+ }catch(e){if(pw)pw.close();toast(errMsg(e));return}
+ try{await pullStock()}catch(e){}
  ["cName","cPhone","cDate","cNtn","addr","notes"].forEach(id=>$(id).value="");
  $("area").value="";$("override").value="";picked=null;
  renderItems();renderChips();renderStock();update();await renderOrders();
@@ -432,8 +488,9 @@ $("saveOnly").onclick=()=>saveOrder(false);
 $("savePrint").onclick=()=>saveOrder(false,true);
 
 /* ---------- Records ---------- */
+async function loadOrders(){return(await allOrders()).filter(o=>isAdmin()||(isOp()&&o.branch===me.branch)).sort((x,y)=>y.id-x.id)}
 async function renderOrders(){
- try{orders=(await allOrders()).filter(o=>isAdmin()||(isOp()&&o.branch===me.branch)).sort((x,y)=>y.id-x.id)}catch(e){orders=[]}
+ try{orders=await loadOrders()}catch(e){toast("Could not load records. Check the internet.")}
  const q=$("q").value.toLowerCase().trim(),today=new Date().toDateString();
  const list=orders.filter(o=>!q||[o.customer,o.phone,o.branch,o.area,o.address].join(" ").toLowerCase().includes(q));
  const sold=k=>orders.filter(o=>o.status!=="cancelled").reduce((s,o)=>s+(((o.items||[]).find(i=>i.k===k)||{}).qty||0),0);
@@ -445,7 +502,7 @@ async function renderOrders(){
  $("olist").innerHTML=list.length?list.map(o=>`<details class="order"><summary><b>${esc(o.customer||"-")}</b> → ${esc(o.branch)} • ${esc(money(o.total,o.currency||""))}<div class="muted">${new Date(o.date).toLocaleString()} • ${o.sent?"Sent on WhatsApp":"Saved only"} • ${o.method==="pickup"?"🏪 Branch pickup":"🚚 Delivery"} • ${stHtml(o)}${o.status==="cancelled"&&o.reason?": "+esc(o.reason):""}</div></summary><pre>${esc(cleanTicket(o.ticket))}</pre><div class="btns">${stBtns(o)}<button type="button" class="btn" data-rc="${o.id}">🧾 Print Receipt</button><button type="button" class="btn wa" data-re="${o.id}">Send to Branch Again</button><button type="button" class="btn ghost" data-cp="${o.id}">Copy</button><button type="button" class="btn x adm" data-del="${o.id}">Delete</button></div></details>`).join("")
   :`<p class="muted">${q?"No records match your search.":"No records yet. Orders you save or send will appear here."}</p>`;
  const find=id=>orders.find(x=>String(x.id)===String(id));
- $("olist").querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{if(confirm("Delete this record?")){await delOrder(find(b.dataset.del).id);renderOrders();toast("Record deleted")}});
+ $("olist").querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{if(confirm("Delete this record?")){try{await delOrder(find(b.dataset.del).id)}catch(e){return toast(errMsg(e))}renderOrders();toast("Record deleted")}});
  $("olist").querySelectorAll("[data-cp]").forEach(b=>b.onclick=()=>copyText(cleanTicket(find(b.dataset.cp).ticket)).then(()=>toast("Copied ✓"),()=>toast("Copy blocked by browser")));
  $("olist").querySelectorAll("[data-rc]").forEach(b=>b.onclick=()=>{const o=find(b.dataset.rc);if(o)printReceipt(o,window.open("","_blank"))});
  $("olist").querySelectorAll("[data-st]").forEach(b=>b.onclick=()=>{const[id,k]=b.dataset.st.split("|"),o=find(id);if(o)setStatus(o,k)});
@@ -453,7 +510,7 @@ async function renderOrders(){
   const pm=pendingMsg(n,l),u=waUrl(br?br.wa:"",pm);waCopy(pm);const w=window.open(u,"_blank");if(!w)location.href=u});
  $("olist").querySelectorAll("[data-re]").forEach(b=>b.onclick=()=>{const o=find(b.dataset.re),br=branches.find(x=>x.name===o.branch);const tk=cleanTicket(o.ticket),u=waUrl(br?br.wa:"",tk);waCopy(tk);if(!window.open(u,"_blank"))location.href=u})}
 $("q").oninput=renderOrders;
-$("clear").onclick=async()=>{if(confirm("Delete ALL records on this device? Download a backup first if you need them.")){await clearOrders();renderOrders();toast("All records deleted")}};
+$("clear").onclick=async()=>{if(!isAdmin())return;if(confirm("Delete ALL records for every branch? Download a backup first if you need them.")){try{await clearOrders()}catch(e){return toast(errMsg(e))}try{await pullStock()}catch(e){}renderStock();renderOrders();toast("All records deleted")}};
 function download(name,text,type){const u=URL.createObjectURL(new Blob([text],{type})),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
 $("expJson").onclick=async()=>{await renderOrders();download(`afaf-backup-${new Date().toISOString().slice(0,10)}.json`,JSON.stringify({app:"afaf",orders,branches,stock,currency,countries,country},null,1),"application/json");toast("Backup downloaded")};
 $("expCsv").onclick=async()=>{await renderOrders();if(!orders.length)return toast("No records to export");
@@ -463,16 +520,20 @@ $("expCsv").onclick=async()=>{await renderOrders();if(!orders.length)return toas
 $("impBtn").onclick=()=>$("imp").click();
 $("imp").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
  try{const d=JSON.parse(await f.text());if(!d||!Array.isArray(d.orders))throw 0;
-  await renderOrders();let n=0;
-  for(const o of d.orders){if(!orders.some(x=>x.date===o.date&&x.customer===o.customer)){const c={...o};delete c.id;await addOrder(c);n++}}
-  if(Array.isArray(d.branches)&&d.branches.length){branches=d.branches;await putSet("branches",branches)}
-  if(d.stock){stock=d.stock;await putSet("stock",stock)}
+  if(!isAdmin())return toast("Only the admin can restore a backup");
+  await renderOrders();let n=0;const fresh=[];
+  for(const o of d.orders){if(!orders.some(x=>x.date===o.date&&x.customer===o.customer)){const c={...o,_import:true};delete c.id;fresh.push(c)}}
+  for(let k=0;k<fresh.length;k+=100)await api("/rest/v1/orders",{method:"POST",body:fresh.slice(k,k+100).map(c=>({branch:c.branch||"",status:c.status||"ordered",data:c})),prefer:"return=minimal"});
+  n=fresh.length;
+  if(Array.isArray(d.branches)&&d.branches.length)await saveBranches(d.branches,{prune:false});
+  if(d.stock)await saveStockAll(d.stock);
+  await pull();
   if(Array.isArray(d.countries)&&d.countries.length){const cs=d.countries.map(c=>({name:String(c.name||"").trim().slice(0,40),cur:cleanCur(c.cur).slice(0,8)})).filter(c=>c.name);
    if(cs.length){countries=cs;country=typeof d.country==="string"&&cs.some(c=>c.name===d.country)?d.country:cs[0].name}}
   else if(typeof d.currency==="string")ensureCountryForCur(d.currency);
   applyCountry();await saveCountries();renderCountries();
   renderAllBranches();renderItems();update();await renderOrders();toast(`Backup restored ✓ (${n} new records)`)}
- catch(err){toast("This file is not a valid backup")}};
+ catch(err){toast(!err||err.name==="SyntaxError"?"This file is not a valid backup":errMsg(err))}};
 
 /* ---------- Branch editing ---------- */
 $("bsave").onclick=async()=>{
@@ -480,8 +541,9 @@ $("bsave").onclick=async()=>{
  const nb=$("bedit").value.split("\n").map(l=>l.split("|").map(s=>s.trim())).filter(p=>p[0]).map(p=>({name:p[0],group:p[1]||p[0],wa:(p[2]||"").replace(/\D/g,""),lat:parseFloat(p[3])||0,lng:parseFloat(p[4])||0,areas:(p[5]||"").split(",").map(s=>s.trim()).filter(Boolean)}));
  if(!nb.length)return toast("Add at least one branch");
  if(isAdmin())branches=nb;else{const mine=nb.find(b=>b.name===me.branch);if(!mine)return toast("Keep your own branch name unchanged");branches=branches.map(b=>b.name===me.branch?mine:b)}
-  await putSet("branches",branches);picked=null;$("area").value="";$("override").value="";renderAllBranches();update();toast("Branches saved ✓")};
-$("breset").onclick=async()=>{if(!isAdmin())return;if(confirm("Reset branches to defaults?")){branches=JSON.parse(JSON.stringify(DEF));await putSet("branches",branches);picked=null;$("area").value="";$("override").value="";renderAllBranches();update();toast("Branches reset")}};
+  try{await putSet("branches",branches);await pull()}catch(e){try{await pull()}catch(x){}renderAllBranches();return toast(errMsg(e))}
+  picked=null;$("area").value="";$("override").value="";renderAllBranches();renderAccounts();update();toast("Branches saved ✓")};
+$("breset").onclick=async()=>{if(!isAdmin())return;if(confirm("Reset branches to defaults?")){branches=JSON.parse(JSON.stringify(DEF));try{await putSet("branches",branches);await pull()}catch(e){return toast(errMsg(e))}picked=null;$("area").value="";$("override").value="";renderAllBranches();update();toast("Branches reset")}};
 
 /* ---------- Currency ---------- */
 function applyCountry(){
@@ -489,7 +551,7 @@ function applyCountry(){
  const c=countries.find(x=>x.name===country);currency=c?cleanCur(c.cur):"";
  $("hSub").textContent="WhatsApp Branch Order Dispatcher"+(country?" – "+country:"");
  $("phLbl").textContent="Phone"+(country?" ("+country+")":"");update()}
-async function saveCountries(){await putSet("countries",countries);await putSet("country",country);await putSet("currency",currency)}
+async function saveCountries(){try{await putSet("countries",countries);await putSet("country",country)}catch(e){toast(errMsg(e))}}
 function ensureCountryForCur(cur){cur=cleanCur(cur);if(!cur)return;const c=countries.find(x=>cleanCur(x.cur)===cur);if(c)country=c.name;else{countries.push({name:cur,cur});country=cur}}
 function renderCountries(){
  if(!isAdmin())return;
@@ -514,91 +576,86 @@ $("ctrAdd").onclick=async()=>{const n=$("ctrName").value.trim().slice(0,40),cu=c
  countries.push({name:n,cur:cu});$("ctrName").value="";$("ctrCur").value="";
  await saveCountries();renderCountries();toast("Country added ✓")};
 
-/* ---------- Accounts (admin + branch operators) ---------- */
+/* ---------- Accounts (admin + branch users), stored online ---------- */
 let users=[],me=null;
 const isAdmin=()=>!!me&&me.role==="admin",isOp=()=>!!me&&me.role==="operator";
-const DEFP={status:true,stock:false,branches:false};
-const PERMS=[["status","Change order status"],["stock","Edit stock"],["branches","Edit own branch & villages"]];
+const DEFP={status:false,stock:false,branches:false,orders:false};
+const PERMS=[["status","Change order status"],["orders","Create orders"],["stock","Edit stock"],["branches","Edit own branch & villages"]];
 const permOf=(u,k)=>{const p=u&&u.perms;return p&&typeof p[k]==="boolean"?p[k]:DEFP[k]};
 const can=k=>isAdmin()||(isOp()&&permOf(me,k));
 const myBranch=()=>isOp()?branches.findIndex(b=>b.name===me.branch):-1;
 const visible=()=>isAdmin()?branches:branches.filter(b=>isOp()&&b.name===me.branch);
-const CAN=!!(window.crypto&&crypto.subtle);
-const rndHex=n=>[...crypto.getRandomValues(new Uint8Array(n))].map(b=>b.toString(16).padStart(2,"0")).join("");
 function randPw(){const a="abcdefghjkmnpqrstuvwxyz23456789";return[...crypto.getRandomValues(new Uint8Array(8))].map(b=>a[b%a.length]).join("")}
 const slug=t=>String(t).replace(/\s*branch\s*$/i,"").toLowerCase().replace(/[^a-z0-9]+/g,"").slice(0,12)||"branch";
-function cyrb(str){let h1=0xdeadbeef,h2=0x41c6ce57;for(let i=0,c;i<str.length;i++){c=str.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}
- h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return(4294967296*(2097151&h2)+(h1>>>0)).toString(16)}
-async function hashPw(pw,salt,alg){
- if(alg==="pbkdf2"){const enc=new TextEncoder(),k=await crypto.subtle.importKey("raw",enc.encode(pw),"PBKDF2",false,["deriveBits"]);
-  const bits=await crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",salt:enc.encode(salt),iterations:100000},k,256);
-  return[...new Uint8Array(bits)].map(b=>b.toString(16).padStart(2,"0")).join("")}
- let h=salt+pw;for(let i=0;i<3000;i++)h=cyrb(salt+h+pw);return h}
-async function mkUser(username,pw,role,branch){const alg=CAN?"pbkdf2":"weak",salt=rndHex(16);return{username,role,branch:branch||"",salt,alg,hash:await hashPw(pw,salt,alg),created:new Date().toISOString(),...(role==="operator"?{perms:{...DEFP}}:{})}}
-async function checkPw(u,pw){try{return(await hashPw(pw,u.salt,u.alg))===u.hash}catch(e){return false}}
-const saveUsers=()=>putSet("users",users);
 const findUser=n=>users.find(u=>u.username.toLowerCase()===String(n).trim().toLowerCase());
+const okUser=n=>/^[a-z0-9][a-z0-9._-]{1,30}[a-z0-9]$/.test(n);
+const USER_MSG="Username: 3 to 32 letters or numbers (. _ - allowed), no spaces";
 
 let aMode="login";
 function paintAuth(){const setup=aMode==="setup";
- $("aTitle").textContent=setup?"Create Admin Account":"Login";
- $("aSub").textContent=setup?"First-time setup. This admin can create branch operator accounts in Settings. There is no password recovery, so keep the password safe.":"Afaf Cooking Oil – WhatsApp Branch Order Dispatcher";
- $("aP2w").hidden=!setup;$("aRem").hidden=setup;
- const sv=LS.get("remember");if(!setup&&sv&&sv.u){$("aUser").value=sv.u;$("aPass").value=sv.p||"";$("aRemember").checked=true;$("aNew").hidden=false}else{$("aNew").hidden=true}
- $("aGo").textContent=setup?"Create Admin & Continue":"Login";$("aLogin").hidden=false;$("aCodeBox").hidden=true;$("aErr").textContent=""}
-function showAuth(){document.body.classList.add("locked");$("auth").hidden=false;aMode=users.length?"login":"setup";paintAuth()}
-$("aNew").onclick=()=>{LS.set("remember",null);$("aUser").value="";$("aPass").value="";$("aRemember").checked=false;$("aNew").hidden=true;$("aErr").textContent="";$("aUser").focus()};
-$("aToCode").onclick=()=>{$("aLogin").hidden=true;$("aCodeBox").hidden=false;$("aErr2").textContent=""};
-$("aBack").onclick=()=>{aMode=users.length?"login":"setup";paintAuth()};
-$("aGo").onclick=async()=>{const n=$("aUser").value.trim(),p=$("aPass").value,err=m=>{$("aErr").textContent=m};err("");
- if(aMode==="setup"){
-  if(!/^[\w.\-]{3,}$/.test(n))return err("Username: at least 3 letters or numbers, no spaces");
-  if(p.length<6)return err("Password must be at least 6 characters");
-  if(p!==$("aPass2").value)return err("Passwords do not match");
-  users=[await mkUser(n,p,"admin","")];await saveUsers();login(users[0])}
- else{const u=findUser(n);
-  if(u&&u.alg==="pbkdf2"&&!CAN)return err("Open the app over HTTPS to log in");
-  if(!u||!(await checkPw(u,p)))return err("Wrong username or password");
-  if($("aRemember").checked)LS.set("remember",{u:u.username,p});else LS.set("remember",null);
-  login(u)}};
-[$("aUser"),$("aPass"),$("aPass2")].forEach(e=>e.onkeydown=ev=>{if(ev.key==="Enter")$("aGo").click()});
-$("aImp").onclick=async()=>{const e=$("aErr2");e.textContent="";
- try{const c=$("aCode").value.trim();if(!c.startsWith("AFAF1:"))throw 0;
-  const d=JSON.parse(decodeURIComponent(escape(atob(c.slice(6))))),u=d.user;
-  if(!u||u.role!=="operator"||!u.username||!u.hash||!u.salt||!u.branch||!Array.isArray(d.branches))throw 0;
-  const old=findUser(u.username);if(old&&old.role==="admin"){e.textContent="This username is already an admin on this device";return}
-  const hasAdmin=users.some(x=>x.role==="admin");
-  users=users.filter(x=>x!==old);
-  users.push({username:String(u.username),role:"operator",branch:String(u.branch),salt:String(u.salt),alg:u.alg==="pbkdf2"?"pbkdf2":"weak",hash:String(u.hash),created:u.created||"",perms:{status:u.perms&&typeof u.perms.status==="boolean"?u.perms.status:DEFP.status,stock:!!(u.perms&&u.perms.stock),branches:!!(u.perms&&u.perms.branches)}});
-  if(!hasAdmin){const keep=branches.filter(b=>b.name!==String(u.branch)&&users.some(x=>x.role==="operator"&&x.branch===b.name));branches=d.branches.filter(b=>b.name===u.branch).map(b=>({name:String(b.name),group:String(b.group||b.name),wa:String(b.wa||"").replace(/\D/g,""),lat:+b.lat||0,lng:+b.lng||0,areas:(Array.isArray(b.areas)?b.areas:[]).map(String)})).concat(keep);
-   await putSet("branches",branches);const cc=typeof d.currency==="string"?cleanCur(d.currency).slice(0,8):"";
-   if(cc||d.country){countries=[{name:String(d.country||cc).slice(0,40),cur:cc}];country=countries[0].name;currency=cc;await saveCountries()}}
-  await saveUsers();$("aCode").value="";aMode="login";paintAuth();$("aUser").value=u.username;$("aPass").value="";$("aRemember").checked=false;toast("Account imported. Now log in.")}
- catch(x){e.textContent="This setup code is not valid"}};
+ $("aTitle").textContent=setup?"First-Time Setup":"Login";
+ $("aSub").textContent=setup?"Create the admin account. You need the setup code given to the owner. There is no password recovery, so keep the password safe.":"Afaf Cooking Oil – WhatsApp Branch Order Dispatcher";
+ $("aP2w").hidden=!setup;$("aSetupW").hidden=!setup;$("aRem").hidden=setup;
+ const sv=LS.get("remember");if(!setup&&sv&&sv.u){$("aUser").value=sv.u;$("aNew").hidden=false}else{$("aNew").hidden=true}
+ $("aRemember").checked=LS.get("keep")!==false;
+ $("aGo").textContent=setup?"Create Admin & Continue":"Login";$("aToCode").textContent=setup?"Back to login":"Owner? First-time setup";$("aErr").textContent=""}
+function showAuth(){document.body.classList.add("locked");$("auth").hidden=false;aMode="login";paintAuth()}
+$("aNew").onclick=()=>{LS.set("remember",null);$("aUser").value="";$("aPass").value="";$("aNew").hidden=true;$("aErr").textContent="";$("aUser").focus()};
+$("aToCode").onclick=()=>{aMode=aMode==="setup"?"login":"setup";paintAuth()};
+async function doLogin(username,password){
+ const r=await http(SB_URL+"/auth/v1/token?grant_type=password",{method:"POST",headers:{apikey:SB_KEY,"Content-Type":"application/json"},body:JSON.stringify({email:username.toLowerCase()+MAIL,password})});
+ const j=await r.json().catch(()=>({}));
+ if(!r.ok||!j.access_token)throw Object.assign(new Error(r.status>=500?"The server is busy. Please try again.":"Wrong username or password"),{auth:true});
+ setSess(j);await loadMe()}
+$("aGo").onclick=async()=>{const n=$("aUser").value.trim().toLowerCase(),p=$("aPass").value,err=m=>{$("aErr").textContent=m},btn=$("aGo");err("");
+ if(!n||!p)return err("Enter your username and password");
+ btn.disabled=true;
+ try{
+  if(aMode==="setup"){
+   if(!okUser(n))return err(USER_MSG);
+   if(p.length<6)return err("Password must be at least 6 characters");
+   if(p!==$("aPass2").value)return err("Passwords do not match");
+   if(!$("aSetup").value.trim())return err("Enter the setup code");
+   await fn("bootstrap",{setup_code:$("aSetup").value,username:n,password:p})}
+  LS.set("keep",aMode==="setup"?true:$("aRemember").checked);
+  await doLogin(n,p);
+  if(aMode!=="setup"&&$("aRemember").checked)LS.set("remember",{u:n});else LS.set("remember",null);
+  await pull();await login()
+ }catch(e){err(errMsg(e))}finally{btn.disabled=false}};
+[$("aUser"),$("aPass"),$("aPass2"),$("aSetup")].forEach(e=>e.onkeydown=ev=>{if(ev.key==="Enter")$("aGo").click()});
 
-function login(u){me=u;LS.set("session",u.username);$("auth").hidden=true;$("aPass").value="";$("aPass2").value="";enter()}
-$("logout").onclick=()=>{LS.set("session",null);location.reload()};
+async function login(){$("auth").hidden=true;$("aPass").value="";$("aPass2").value="";$("aSetup").value="";await enter()}
+$("logout").onclick=async()=>{try{await api("/auth/v1/logout",{method:"POST"})}catch(e){}saveSess(null);location.reload()};
+function applyPerms(){const ok=can("orders");$("noOrd").hidden=ok;["send","saveOnly","savePrint"].forEach(id=>{const b=$(id);if(b)b.disabled=!ok})}
 async function enter(){
  document.body.classList.remove("locked");document.body.classList.toggle("op",isOp());
- if(isOp()&&!users.some(u=>u.role==="admin")){const own=branches.filter(b=>users.some(u=>u.branch===b.name));
-  if(own.length&&own.length<branches.length){branches=own;await putSet("branches",branches)}}
  $("logout").hidden=false;$("logout").textContent="Logout ("+me.username+")";
- $("meInfo").textContent="Logged in as "+me.username+" – "+(isAdmin()?"Admin (full access)":"Operator, "+me.branch+" • allowed: "+(PERMS.filter(p=>can(p[0])).map(p=>p[1]).join(", ")||"view and create orders only"));
+ $("meInfo").textContent="Logged in as "+me.username+" – "+(isAdmin()?"Admin (full access)":"Branch user, "+me.branch+" • allowed: "+(PERMS.filter(p=>can(p[0])).map(p=>p[1]).join(", ")||"view only"));
  document.querySelector('nav button[data-t="new"]').click();
  $("rcW").value=String(LS.get("paper")===58?58:80);$("rcF").value=LS.get("rfoot")||"";
- applyCountry();renderCountries();renderItems();renderAllBranches();renderAccounts();update();net();await renderOrders()}
+ applyCountry();renderCountries();renderItems();renderAllBranches();renderAccounts();applyPerms();update();net();await renderOrders();startSync()}
 
-const setupCode=u=>"AFAF1:"+btoa(unescape(encodeURIComponent(JSON.stringify({v:1,user:{username:u.username,role:"operator",branch:u.branch,salt:u.salt,alg:u.alg,hash:u.hash,created:u.created,perms:{...DEFP,...(u.perms||{})}},branches:branches.filter(b=>b.name===u.branch),currency,country}))));
-function credMsg(u,pw){return`🌴 *Afaf Cooking Oil – ${u.role==="admin"?"Admin":"Operator"} account*
-`+(u.role==="operator"?`🏪 Branch: *${u.branch}*
-`:"")+`👤 Username: *${u.username}*
-`+(pw?`🔑 Password: *${pw}*
-`:"")+(u.role==="operator"?`
-On your phone: open the app, tap "Branch operator? Import the setup code", paste the code below, import it, then log in.
+/* keeps every device up to date: refreshes about every 30 seconds and when the app is opened again */
+let syncT=null,syncBusy=false;
+function startSync(){clearInterval(syncT);syncT=setInterval(autoSync,30000)}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)autoSync()});
+addEventListener("online",()=>autoSync());
+async function autoSync(){
+ if(!me||syncBusy||document.hidden||!navigator.onLine)return;syncBusy=true;
+ const sg=()=>JSON.stringify([branches,countries,country,me]);
+ try{const a=sg(),b0=JSON.stringify(stock),u0=JSON.stringify(users);
+  await loadMe();await pull();
+  if(sg()!==a){document.body.classList.toggle("op",isOp());$("meInfo").textContent="Logged in as "+me.username+" – "+(isAdmin()?"Admin (full access)":"Branch user, "+me.branch+" • allowed: "+(PERMS.filter(p=>can(p[0])).map(p=>p[1]).join(", ")||"view only"));
+   applyCountry();renderCountries();renderAllBranches();renderAccounts();applyPerms();update()}
+  else{if(JSON.stringify(stock)!==b0){renderStock();update()}if(JSON.stringify(users)!==u0)renderAccounts()}
+  const f=await loadOrders();
+  if(JSON.stringify(f)!==JSON.stringify(orders)){const on=document.querySelector("nav button.on");if(on&&on.dataset.t==="orders")await renderOrders();else{orders=f;update()}}
+ }catch(e){if(e&&e.auth){toast("Please log in again");setTimeout(()=>location.reload(),1200)}}finally{syncBusy=false}}
 
-${setupCode(u)}`:"")}
+const appLink=()=>location.origin+location.pathname.replace(/index\.html$/,"");
+function credMsg(u,pw){return`🌴 *Afaf Cooking Oil – ${u.role==="admin"?"Admin":"Branch"} account*\n`+(u.role==="operator"?`🏪 Branch: *${u.branch}*\n`:"")+`👤 Username: *${u.username}*\n`+(pw?`🔑 Password: *${pw}*\n`:"")+`\n🔗 Open the app: ${appLink()}\nThen log in with your username and password. No code is needed.`}
 function showCreds(u,pw){const m=credMsg(u,pw);
- $("uMsg").innerHTML=`<div class="branchbox"><b>✅ ${esc(u.username)}</b><div class="muted">${pw?"The password is shown only now. Copy or send it before leaving this page.":"Setup code for this account (it does not contain the password)."}</div><pre id="uPre"></pre><div class="btns"><button type="button" class="btn ghost" id="uCopy">Copy</button><button type="button" class="btn wa" id="uWa">Send on WhatsApp</button></div></div>`;
+ $("uMsg").innerHTML=`<div class="branchbox"><b>✅ ${esc(u.username)}</b><div class="muted">${pw?"The password is shown only now. Copy or send it before leaving this page.":"Login details for this account. The password is not stored here: use Reset password if it was lost."}</div><pre id="uPre"></pre><div class="btns"><button type="button" class="btn ghost" id="uCopy">Copy</button><button type="button" class="btn wa" id="uWa">Send on WhatsApp</button></div></div>`;
  $("uPre").textContent=m;
  $("uCopy").onclick=()=>copyText(m).then(()=>toast("Copied ✓"),()=>toast("Copy blocked: select the text and copy it"));
  $("uWa").onclick=()=>{const w=window.open(waUrl("",m),"_blank");if(!w)location.href=waUrl("",m)};
@@ -607,46 +664,52 @@ function renderAccounts(){if(!isAdmin())return;
  const cur=$("uBr").value;
  $("uBr").innerHTML=branches.map(b=>`<option value="${esc(b.name)}">${esc(b.name)}</option>`).join("");if(cur)$("uBr").value=cur;
  $("uBrWrap").hidden=$("uRole").value!=="operator";
- $("ulist").innerHTML=users.map((u,i)=>`<div class="order"><b>${esc(u.username)}</b> • ${u.role==="admin"?"Admin":"Operator – "+esc(u.branch)}${u.role==="operator"&&!branches.some(b=>b.name===u.branch)?" <span style='color:var(--err)'>⚠️ branch not found</span>":""}${u.role==="operator"?`<div style="margin:6px 0">${PERMS.map(([k,l])=>`<label style="display:inline-flex;align-items:center;gap:6px;margin:4px 14px 4px 0;font-size:13px;color:var(--ink)"><input type="checkbox" style="width:auto;margin:0" data-pm="${i}|${k}"${permOf(u,k)?" checked":""}> ${l}</label>`).join("")}</div>`:""}<div class="btns"><button type="button" class="btn ghost" data-rp="${i}">Reset password</button>${u.role==="operator"?`<button type="button" class="btn ghost" data-sc="${i}">Setup code</button>`:""}${u.username!==me.username?`<button type="button" class="btn x" style="margin:6px 6px 0 0" data-du="${i}">Delete</button>`:""}</div></div>`).join("");
+ $("ulist").innerHTML=users.map((u,i)=>`<div class="order"><b>${esc(u.username)}</b> • ${u.role==="admin"?"Admin":"Branch user – "+esc(u.branch)}${u.role==="operator"&&!branches.some(b=>b.name===u.branch)?" <span style='color:var(--err)'>⚠️ branch not found</span>":""}${u.role==="operator"?`<div style="margin:6px 0">${PERMS.map(([k,l])=>`<label style="display:inline-flex;align-items:center;gap:6px;margin:4px 14px 4px 0;font-size:13px;color:var(--ink)"><input type="checkbox" style="width:auto;margin:0" data-pm="${i}|${k}"${permOf(u,k)?" checked":""}> ${l}</label>`).join("")}</div>`:""}<div class="btns"><button type="button" class="btn ghost" data-rp="${i}">Reset password</button>${u.role==="operator"?`<button type="button" class="btn ghost" data-sc="${i}">Login info</button>`:""}${u.id!==me.id?`<button type="button" class="btn x" style="margin:6px 6px 0 0" data-du="${i}">Delete</button>`:""}</div></div>`).join("");
  $("ulist").querySelectorAll("[data-pm]").forEach(c=>c.onchange=async()=>{const[i,k]=c.dataset.pm.split("|"),u=users[+i];
-   u.perms={status:permOf(u,"status"),stock:permOf(u,"stock"),branches:permOf(u,"branches")};u.perms[k]=c.checked;await saveUsers();
-   toast("Saved ✓ Send the updated setup code to "+u.username+" so it applies on their phone")});
+  const np={status:permOf(u,"status"),stock:permOf(u,"stock"),branches:permOf(u,"branches"),orders:permOf(u,"orders")};np[k]=c.checked;
+  const was=u.perms;u.perms=np;
+  try{mustChange(await api("/rest/v1/profiles?id=eq."+encv(u.id),{method:"PATCH",body:{perms:np},prefer:"return=representation"}));toast("Saved ✓ It applies to "+u.username+" within about 30 seconds")}
+  catch(e){u.perms={...(u.perms||{}),[k]:!c.checked};c.checked=!c.checked;toast(errMsg(e))}});
  $("ulist").querySelectorAll("[data-sc]").forEach(b=>b.onclick=()=>showCreds(users[+b.dataset.sc],""));
  $("ulist").querySelectorAll("[data-rp]").forEach(b=>b.onclick=async()=>{const u=users[+b.dataset.rp];
   const v=prompt("New password for "+u.username+" (min 6 characters). Leave empty to generate one:","");if(v===null)return;
   const p=v.trim()||randPw();if(p.length<6)return toast("Password must be at least 6 characters");
-  const nu=await mkUser(u.username,p,u.role,u.branch);u.salt=nu.salt;u.alg=nu.alg;u.hash=nu.hash;await saveUsers();showCreds(u,p);toast("Password reset ✓")});
+  try{await fn("reset_password",{id:u.id,password:p});showCreds(u,p);toast("Password reset ✓")}catch(e){toast(errMsg(e))}});
  $("ulist").querySelectorAll("[data-du]").forEach(b=>b.onclick=async()=>{const u=users[+b.dataset.du];
   if(u.role==="admin"&&users.filter(x=>x.role==="admin").length<=1)return toast("You cannot delete the last admin");
-  if(!confirm("Delete account "+u.username+"?"))return;users=users.filter(x=>x!==u);await saveUsers();renderAccounts();toast("Account deleted")})}
+  if(!confirm("Delete account "+u.username+"?"))return;
+  try{await fn("delete",{id:u.id});await pull();renderAccounts();toast("Account deleted")}catch(e){toast(errMsg(e))}})}
 $("uRole").onchange=()=>{$("uBrWrap").hidden=$("uRole").value!=="operator"};
 $("uGen").onclick=()=>{const role=$("uRole").value;$("uPass").value=randPw();
  if(!$("uName").value.trim()){const base=role==="operator"?slug($("uBr").value)+"-op":"admin";let n=base,i=1;while(findUser(n))n=base+(++i);$("uName").value=n}};
+function showMade(made){
+ $("uMsg").innerHTML=`<p><b>✅ ${made.length} account(s) created.</b> <span class="muted">Passwords are shown only now. Send each one before leaving this page.</span></p>`+made.map((m,i)=>`<div class="branchbox"><b>${esc(m.u.branch)}</b><div>Username: ${esc(m.u.username)}<br>Password: ${esc(m.p)}</div><div class="btns"><button type="button" class="btn ghost" data-mc="${i}">Copy login details</button><button type="button" class="btn wa" data-mw="${i}">Send on WhatsApp</button></div></div>`).join("");
+ const msg=i=>credMsg(made[i].u,made[i].p);
+ $("uMsg").querySelectorAll("[data-mc]").forEach(b=>b.onclick=()=>copyText(msg(b.dataset.mc)).then(()=>toast("Copied ✓"),()=>toast("Copy blocked by browser")));
+ $("uMsg").querySelectorAll("[data-mw]").forEach(b=>b.onclick=()=>{const u=waUrl("",msg(b.dataset.mw));if(!window.open(u,"_blank"))location.href=u})}
 $("uAll").onclick=async()=>{if(!isAdmin())return;
  const need=branches.filter(b=>!users.some(u=>u.role==="operator"&&u.branch===b.name));
  if(!need.length)return toast("Every branch already has an operator");
- $("uAll").disabled=true;
- try{const made=[];
-  for(const b of need){const base=slug(b.name)+"-op";let n=base,i=1;while(findUser(n))n=base+(++i);
-   const p=randPw(),u=await mkUser(n,p,"operator",b.name);users.push(u);made.push({u,p})}
-  await saveUsers();renderAccounts();
-  $("uMsg").innerHTML=`<p><b>✅ ${made.length} operator account(s) created.</b> <span class="muted">Passwords are shown only now. Send each one before leaving this page.</span></p>`+made.map((m,i)=>`<div class="branchbox"><b>${esc(m.u.branch)}</b><div>Username: ${esc(m.u.username)}<br>Password: ${esc(m.p)}</div><div class="btns"><button type="button" class="btn ghost" data-mc="${i}">Copy login &amp; setup code</button><button type="button" class="btn wa" data-mw="${i}">Send on WhatsApp</button></div></div>`).join("");
-  const msg=i=>credMsg(made[i].u,made[i].p);
-  $("uMsg").querySelectorAll("[data-mc]").forEach(b=>b.onclick=()=>copyText(msg(b.dataset.mc)).then(()=>toast("Copied ✓"),()=>toast("Copy blocked by browser")));
-  $("uMsg").querySelectorAll("[data-mw]").forEach(b=>b.onclick=()=>{const u=waUrl("",msg(b.dataset.mw));if(!window.open(u,"_blank"))location.href=u});
- }finally{$("uAll").disabled=false}};
-$("uMake").onclick=async()=>{const role=$("uRole").value,n=$("uName").value.trim(),p=$("uPass").value,br=$("uBr").value;
- if(!/^[\w.\-]{3,}$/.test(n))return toast("Username: at least 3 letters or numbers, no spaces");
+ $("uAll").disabled=true;const made=[];
+ try{for(const b of need){const base=slug(b.name)+"-op";let n=base,i=1;while(findUser(n))n=base+(++i);
+   const p=randPw();await fn("create",{username:n,password:p,role:"operator",branch:b.name,perms:{...DEFP}});
+   const u={username:n,role:"operator",branch:b.name,perms:{...DEFP}};users.push(u);made.push({u,p})}}
+ catch(e){toast(errMsg(e))}
+ finally{$("uAll").disabled=false;try{await pull()}catch(e){}renderAccounts();if(made.length)showMade(made)}};
+$("uMake").onclick=async()=>{const role=$("uRole").value,n=$("uName").value.trim().toLowerCase(),p=$("uPass").value,br=$("uBr").value;
+ if(!okUser(n))return toast(USER_MSG);
  if(findUser(n))return toast("This username already exists");
  if(p.length<6)return toast("Password must be at least 6 characters");
  if(role==="operator"&&!br)return toast("Select a branch");
- const u=await mkUser(n,p,role,role==="operator"?br:"");users.push(u);await saveUsers();
- $("uName").value="";$("uPass").value="";renderAccounts();showCreds(u,p)};
+ try{await fn("create",{username:n,password:p,role,branch:role==="operator"?br:"",perms:{...DEFP}});await pull();
+  const u=findUser(n)||{username:n,role,branch:role==="operator"?br:""};$("uName").value="";$("uPass").value="";renderAccounts();showCreds(u,p)}
+ catch(e){toast(errMsg(e))}};
 $("pwSave").onclick=async()=>{const o=$("pwOld").value,n=$("pwNew").value;
- if(!(await checkPw(me,o)))return toast("Current password is wrong");
  if(n.length<6)return toast("New password must be at least 6 characters");
- const nu=await mkUser(me.username,n,me.role,me.branch);me.salt=nu.salt;me.alg=nu.alg;me.hash=nu.hash;await saveUsers();
- $("pwOld").value="";$("pwNew").value="";toast("Password changed ✓")};
+ try{const r=await http(SB_URL+"/auth/v1/token?grant_type=password",{method:"POST",headers:{apikey:SB_KEY,"Content-Type":"application/json"},body:JSON.stringify({email:me.username.toLowerCase()+MAIL,password:o})});
+  if(!r.ok)return toast("Current password is wrong");
+  await api("/auth/v1/user",{method:"PUT",body:{password:n}});$("pwOld").value="";$("pwNew").value="";toast("Password changed ✓")}
+ catch(e){toast(errMsg(e))}};
 
 /* ---------- Install app button ---------- */
 let dip=window.__dip||null,instDismissed=false;
@@ -679,22 +742,14 @@ syncInst();
 $("rcW").onchange=()=>{LS.set("paper",+$("rcW").value);toast("Paper width saved ✓")};
 $("rcF").oninput=()=>LS.set("rfoot",$("rcF").value.trim());
 /* ---------- Online status, start-up ---------- */
-function net(){$("net").textContent=navigator.onLine?"● Online":"○ Offline – saving on device"}
+function net(){$("net").textContent=navigator.onLine?"● Online":"○ Offline – reconnect to save"}
 addEventListener("online",net);addEventListener("offline",net);
 (async()=>{
- try{db=await openDB()}catch(e){db=null}
- try{const b=await getSet("branches");if(Array.isArray(b)&&b.length)branches=b;stock=(await getSet("stock"))||{};users=(await getSet("users"))||[];
-  const cs=await getSet("countries"),cn=await getSet("country"),legacy=cleanCur(await getSet("currency"));
-  const ok=Array.isArray(cs)?cs.filter(c=>c&&c.name):[];
-  if(ok.length){countries=ok.map(c=>({name:String(c.name),cur:cleanCur(c.cur)}));country=typeof cn==="string"&&countries.some(c=>c.name===cn)?cn:countries[0].name}
-  else if(legacy)ensureCountryForCur(legacy)}catch(e){}
- applyCountry();
- if(!Array.isArray(users))users=[];
- if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
- net();
+ net();applyCountry();
  if("serviceWorker"in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
- const sn=LS.get("session"),u=sn?findUser(sn):null;
- if(u)login(u);else showAuth();
+ if(!sess){showAuth();return}
+ try{await loadMe();await pull();await login()}
+ catch(e){showAuth();if(!(e&&e.auth))$("aErr").textContent=errMsg(e)+" Please log in again when you are online."}
 })();
 </script>
 </body>
