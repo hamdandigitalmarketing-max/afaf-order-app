@@ -54,9 +54,9 @@ $("wSave").onclick=()=>sell(false);$("wPrint").onclick=()=>sell(true);
 const box=document.createElement("div");box.className="adm";
 box.innerHTML=`<h2 style="margin-top:18px">☁️ Full backup &amp; Google Drive</h2><p class="muted">Includes orders (pending and delivered), branches, stock, accounts (without passwords) and settings.</p>
 <div class="btns"><button type="button" class="btn" id="fbDl">Download full backup</button></div>
-<label>Google OAuth Client ID</label><input id="gId" placeholder="xxxx.apps.googleusercontent.com" autocomplete="off">
-<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="gAuto" style="width:auto"> Daily backup to Google Drive on this device</label>
-<div class="btns"><button type="button" class="btn wa" id="gNow">Back up to Google Drive now</button></div><p class="muted" id="gInfo"></p>`;
+<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="gAuto" style="width:auto"> Remind me to back up every day</label>
+<div class="btns"><button type="button" class="btn wa" id="gShare">☁️ Save to Google Drive / WhatsApp</button></div><p class="muted">Tap the button, then choose Drive or WhatsApp. No setup needed.</p><p class="muted" id="gInfo"></p>
+<details><summary>Optional: automatic upload (needs a one-time technical setup)</summary><label>Google OAuth Client ID</label><input id="gId" placeholder="xxxx.apps.googleusercontent.com" autocomplete="off"><div class="btns"><button type="button" class="btn ghost" id="gNow">Upload to Google Drive now</button></div></details>`;
 $("settings").appendChild(box);
 const due=document.createElement("button");due.type="button";due.className="inst";due.hidden=true;due.textContent="☁️ Back up today";document.querySelector("header").appendChild(due);
 async function build(){
@@ -85,16 +85,26 @@ async function upload(){
   if(!r.ok)throw new Error("Google Drive upload failed ("+r.status+")");
   LS.set("glast",new Date().toISOString());due.hidden=true;info();toast("Backed up to Google Drive ✓")}
  finally{running=false}}
-const info=()=>$("gInfo").textContent=LS.get("glast")?"Last Google backup: "+new Date(LS.get("glast")).toLocaleString():"No Google backup from this device yet.";
+const info=()=>$("gInfo").textContent=LS.get("glast")?"Last backup: "+new Date(LS.get("glast")).toLocaleString():"No backup sent from this device yet.";
 $("gId").value=LS.get("gid")||"";$("gAuto").checked=!!LS.get("gauto");info();
 $("gId").onchange=()=>{LS.set("gid",$("gId").value.trim());token=""};
 $("gAuto").onchange=()=>{LS.set("gauto",$("gAuto").checked);check()};
+let ready=null;
+const saved=m=>{LS.set("glast",new Date().toISOString());due.hidden=true;info();toast(m)};
+async function share(){
+ try{
+  if(!ready)ready=new File([await build()],`afaf-full-backup-${day(Date.now())}.txt`,{type:"text/plain"});
+  if(navigator.canShare?.({files:[ready]})){await navigator.share({files:[ready],title:"Afaf backup"});saved("Backup shared ✓")}
+  else{download(ready.name,await ready.text(),"text/plain");saved("Downloaded. Now drag the file into Google Drive.");window.open("https://drive.google.com/drive/my-drive","_blank")}
+  ready=null}
+ catch(e){if(e.name==="NotAllowedError")return toast("Backup is ready. Tap the button once more.");ready=null;if(e.name!=="AbortError")toast(errMsg(e))}}
+$("gShare").onclick=share;
 const manual=()=>upload().catch(e=>toast(errMsg(e)));
-$("gNow").onclick=manual;due.onclick=manual;
+$("gNow").onclick=manual;due.onclick=()=>LS.get("gid")?manual():share();
 let tried="";
 function check(){
- if(!isAdmin()||!LS.get("gauto")||!LS.get("gid")||isToday(LS.get("glast"))){due.hidden=true;return}
+ if(!isAdmin()||!LS.get("gauto")||isToday(LS.get("glast"))){due.hidden=true;return}
  due.hidden=false; /* one tap if Google blocks the automatic try */
- if(tried!==day(Date.now())&&window.google?.accounts&&navigator.onLine){tried=day(Date.now());upload().catch(()=>{})}}
+ if(LS.get("gid")&&tried!==day(Date.now())&&window.google?.accounts&&navigator.onLine){tried=day(Date.now());upload().catch(()=>{})}}
 setInterval(()=>{if(!me||document.hidden)return;check();if($("dash").classList.contains("on"))renderDash()},30000);
 })();
