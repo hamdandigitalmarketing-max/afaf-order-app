@@ -1,0 +1,100 @@
+/* Add-ons: Dashboard, Walk-in sales, Full backup, Google Drive backup. Uses the app's own functions. */
+(()=>{
+const day=d=>{const x=new Date(d);return x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0")};
+const isToday=d=>!!d&&day(d)===day(Date.now());
+const isDone=o=>o.status==="done",isPend=o=>!isDone(o)&&o.status!=="cancelled";
+const main=document.querySelector("main"),nav=document.querySelector("nav");
+function addTab(id,label,html){
+ const b=document.createElement("button");b.dataset.t=id;b.textContent=label;nav.insertBefore(b,nav.querySelector('[data-t="stock"]'));
+ const s=document.createElement("section");s.id=id;s.innerHTML=html;main.appendChild(s);
+ b.onclick=()=>{document.querySelectorAll("nav button,main>section").forEach(e=>e.classList.remove("on"));b.classList.add("on");s.classList.add("on");window.scrollTo(0,0);id==="dash"?renderDash():renderWalk()}}
+
+/* ----- Dashboard ----- */
+addTab("dash","📊 Dashboard",'<h2>📊 Dashboard</h2><div id="dBody"></div>');
+const line=o=>`<div class="order"><b>${esc(o.customer||"-")}</b> • ${esc(o.phone||"-")}<div class="muted">${new Date(o.date).toLocaleString()} • ${esc(itemsTxt(o))} • ${esc(money(o.total,o.currency||""))} • ${esc(stHtml(o))}</div></div>`;
+const boxes=l=>{const p=l.filter(isPend);return`<div class="stats"><div><b>${p.filter(o=>isToday(o.date)).length}</b>Today pending</div><div><b>${p.length}</b>All pending</div><div><b>${l.filter(o=>isDone(o)&&o.method!=="walkin").length}</b>Delivered / collected</div><div><b>${l.filter(o=>o.method==="walkin"&&isDone(o)&&isToday(o.date)).length}</b>Walk-in today</div></div>`};
+const det=(k,title,l)=>`<details data-k="${esc(k)}"><summary>${title} (${l.length})</summary>${l.map(line).join("")||'<p class="muted">None.</p>'}</details>`;
+async function renderDash(){
+ let l;try{l=await loadOrders()}catch(e){return toast("Could not load records. Check the internet.")}
+ const open=new Set([...document.querySelectorAll("#dBody details[open]")].map(d=>d.dataset.k));
+ const names=[...new Set([...visible().map(b=>b.name),...l.map(o=>o.branch)])];
+ $("dBody").innerHTML=(isAdmin()?"<b>All branches</b>"+boxes(l):"")+names.map(n=>{const m=l.filter(o=>o.branch===n),p=m.filter(isPend),s=st(n);
+  return`<div class="branchbox"><b>🏪 ${esc(n)}</b><div class="muted">Stock: ${PRODUCTS.map(x=>esc(x.name)+": "+s[x.k]).join(" • ")}</div>${boxes(m)}${det(n+"t","Today pending orders",p.filter(o=>isToday(o.date)))}${det(n+"a","All pending orders",p)}${det(n+"d","Delivered orders",m.filter(isDone))}</div>`}).join("");
+ document.querySelectorAll("#dBody details").forEach(d=>d.open=open.has(d.dataset.k))}
+
+/* ----- Walk-in sales ----- */
+addTab("walk","🛒 Walk-in",`<h2>🛒 Walk-in sale (in store)</h2><label>Branch</label><select id="wBr"></select>
+<div class="row"><div><label>Customer name (optional)</label><input id="wName"></div><div><label>Phone (optional)</label><input id="wPhone" type="tel"></div></div>
+${PRODUCTS.map(p=>`<div class="row"><div><label>${p.name}: quantity</label><input type="number" min="0" inputmode="numeric" id="wq${p.k}"></div><div><label>${p.name}: rate</label><input type="number" min="0" step="any" inputmode="decimal" id="wr${p.k}"></div></div>`).join("")}
+<label>Payment</label><select id="wPay"><option>Cash</option><option>Bank Transfer / Cheque</option><option>JazzCash / Easypaisa</option><option>Credit (Udhaar)</option></select>
+<label>Total</label><div class="total" id="wTot">0</div>
+<div class="btns"><button type="button" class="btn" id="wSave">Save sale</button><button type="button" class="btn wa" id="wPrint">🧾 Save &amp; print receipt</button></div>`);
+const wItems=()=>PRODUCTS.map(p=>({k:p.k,name:p.name,qty:Math.max(0,parseInt($("wq"+p.k).value)||0),rate:Math.max(0,parseFloat($("wr"+p.k).value)||0)})).filter(i=>i.qty);
+const wSum=()=>wItems().reduce((s,i)=>s+i.qty*i.rate,0);
+$("walk").oninput=()=>$("wTot").textContent=money(wSum());
+function renderWalk(){const cur=$("wBr").value;$("wBr").innerHTML=visible().map(b=>`<option>${esc(b.name)}</option>`).join("");if(cur)$("wBr").value=cur;$("wTot").textContent=money(wSum());$("wSave").disabled=$("wPrint").disabled=!can("orders")}
+let busy=false;
+async function sell(print){
+ if(busy||!can("orders"))return;const br=$("wBr").value,it=wItems(),s=st(br);
+ if(!br||!it.length)return toast("Choose a branch and enter a quantity");
+ if(it.some(i=>i.qty>s[i.k])&&!confirm("This is more than the recorded stock. Save anyway?"))return;
+ const pw=print?window.open("","_blank"):null,now=new Date().toISOString(),name=$("wName").value.trim()||"Walk-in customer";
+ const o={date:now,doneDate:now,customer:name,receivedBy:name,phone:$("wPhone").value.trim(),type:"Consumer",address:"In store",area:"",items:it,total:wSum(),currency,payment:$("wPay").value,notes:"",branch:br,method:"walkin",status:"done",sent:false};
+ o.ticket=`🛒 WALK-IN SALE\n🏪 Branch: ${br}\n👤 Customer: ${name}\n${it.map(i=>`• ${i.name} × ${i.qty} @ ${money(i.rate)}`).join("\n")}\n💰 Total: ${money(o.total)}\n💳 Payment: ${o.payment}`;
+ busy=true;
+ try{o.id=await addOrder(o)}catch(e){if(pw)pw.close();busy=false;return toast(errMsg(e))}
+ busy=false;
+ ["wName","wPhone",...PRODUCTS.flatMap(p=>["wq"+p.k,"wr"+p.k])].forEach(i=>$(i).value="");
+ $("wTot").textContent=money(0);toast("Walk-in sale saved ✓");
+ if(print)printReceipt(o,pw);
+ try{await pullStock();renderStock();await renderOrders()}catch(e){}}
+$("wSave").onclick=()=>sell(false);$("wPrint").onclick=()=>sell(true);
+
+/* ----- Full backup + Google Drive (admin only) ----- */
+const box=document.createElement("div");box.className="adm";
+box.innerHTML=`<h2 style="margin-top:18px">☁️ Full backup &amp; Google Drive</h2><p class="muted">Includes orders (pending and delivered), branches, stock, accounts (without passwords) and settings.</p>
+<div class="btns"><button type="button" class="btn" id="fbDl">Download full backup</button></div>
+<label>Google OAuth Client ID</label><input id="gId" placeholder="xxxx.apps.googleusercontent.com" autocomplete="off">
+<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="gAuto" style="width:auto"> Daily backup to Google Drive on this device</label>
+<div class="btns"><button type="button" class="btn wa" id="gNow">Back up to Google Drive now</button></div><p class="muted" id="gInfo"></p>`;
+$("settings").appendChild(box);
+const due=document.createElement("button");due.type="button";due.className="inst";due.hidden=true;due.textContent="☁️ Back up today";document.querySelector("header").appendChild(due);
+async function build(){
+ if(!isAdmin())throw new Error("Only the admin can back up");
+ await pull();const all=await allOrders(); /* fails instead of saving a partial backup */
+ return JSON.stringify({app:"afaf",createdAt:new Date().toISOString(),orders:all,pendingOrders:all.filter(isPend),deliveredOrders:all.filter(isDone),branches,stock,currency,countries,country,accounts:users,receipt:{paper:LS.get("paper"),footer:LS.get("rfoot")}},null,1)}
+$("fbDl").onclick=async()=>{try{download(`afaf-full-backup-${day(Date.now())}.json`,await build(),"application/json");toast("Full backup downloaded")}catch(e){toast(errMsg(e))}};
+let token="",exp=0,client=null,running=false;
+const gis=document.createElement("script");gis.src="https://accounts.google.com/gsi/client";gis.async=true;document.head.appendChild(gis);
+function getToken(){return new Promise((res,rej)=>{
+ if(token&&Date.now()<exp)return res(token);
+ const id=LS.get("gid");if(!id)return rej(new Error("Enter your Google Client ID in Settings first"));
+ if(!window.google?.accounts)return rej(new Error("Google is still loading. Try again."));
+ client=google.accounts.oauth2.initTokenClient({client_id:id,scope:"https://www.googleapis.com/auth/drive.file",
+  callback:r=>{if(!r.access_token)return rej(new Error("Google sign-in failed"));token=r.access_token;exp=Date.now()+(r.expires_in-60)*1000;res(token)},
+  error_callback:()=>rej(new Error("Google sign-in was closed or blocked"))});
+ client.requestAccessToken({prompt:""})})}
+async function upload(){
+ if(running)return;running=true;
+ try{const t=await getToken(),data=await build(),name=`afaf-full-backup-${day(Date.now())}.json`,auth={Authorization:"Bearer "+t};
+  const q=await fetch("https://www.googleapis.com/drive/v3/files?q="+encv(`name='${name}' and trashed=false`),{headers:auth});
+  if(!q.ok)throw new Error("Google Drive error "+q.status);
+  const old=(await q.json()).files?.[0],form=new FormData();
+  form.append("metadata",new Blob([JSON.stringify({name})],{type:"application/json"}));form.append("file",new Blob([data],{type:"application/json"}));
+  const r=await fetch("https://www.googleapis.com/upload/drive/v3/files"+(old?"/"+old.id:"")+"?uploadType=multipart",{method:old?"PATCH":"POST",headers:auth,body:form});
+  if(!r.ok)throw new Error("Google Drive upload failed ("+r.status+")");
+  LS.set("glast",new Date().toISOString());due.hidden=true;info();toast("Backed up to Google Drive ✓")}
+ finally{running=false}}
+const info=()=>$("gInfo").textContent=LS.get("glast")?"Last Google backup: "+new Date(LS.get("glast")).toLocaleString():"No Google backup from this device yet.";
+$("gId").value=LS.get("gid")||"";$("gAuto").checked=!!LS.get("gauto");info();
+$("gId").onchange=()=>{LS.set("gid",$("gId").value.trim());token=""};
+$("gAuto").onchange=()=>{LS.set("gauto",$("gAuto").checked);check()};
+const manual=()=>upload().catch(e=>toast(errMsg(e)));
+$("gNow").onclick=manual;due.onclick=manual;
+let tried="";
+function check(){
+ if(!isAdmin()||!LS.get("gauto")||!LS.get("gid")||isToday(LS.get("glast"))){due.hidden=true;return}
+ due.hidden=false; /* one tap if Google blocks the automatic try */
+ if(tried!==day(Date.now())&&window.google?.accounts&&navigator.onLine){tried=day(Date.now());upload().catch(()=>{})}}
+setInterval(()=>{if(!me||document.hidden)return;check();if($("dash").classList.contains("on"))renderDash()},30000);
+})();

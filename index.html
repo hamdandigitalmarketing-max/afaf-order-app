@@ -373,7 +373,7 @@ ${lines}
 
 💰 Total: ${money(o.total,o.currency||"")}
 💳 Payment: ${o.payment||"-"}`}
-const stHtml=o=>o.status==="done"?(o.method==="pickup"?"✅ Collected":"✅ Delivered"):o.status==="cancelled"?"❌ Cancelled":o.status==="shifted"?"🔄 Shifted"+(o.shiftedFrom?" from "+o.shiftedFrom:""):"📦 Ordered";
+const stHtml=o=>o.status==="done"?(o.method==="walkin"?"✅ Sold in store":o.method==="pickup"?"✅ Collected":"✅ Delivered"):o.status==="cancelled"?"❌ Cancelled":o.status==="shifted"?"🔄 Shifted"+(o.shiftedFrom?" from "+o.shiftedFrom:""):"📦 Ordered";
 function shiftMsg(o,from){return `🔄 *ORDER SHIFTED*
 🏪 From: *${from}*  ➜  To: *${o.branch}*
 
@@ -388,7 +388,7 @@ ${(o.items||[]).map(i=>`• ${i.name} × ${i.qty}`).join("\n")}
 💰 Total: ${money(o.total,o.currency||"")}
 💳 Payment: ${o.payment||"-"}`}
 const stBtns=o=>{if(!can("status"))return `<div class="muted" style="width:100%">Status: ${stHtml(o)} • only the admin can change it</div>`;const cur=(!o.status||o.status==="pending")?"ordered":o.status;
- return [["ordered","📦 Ordered","ghost"],["done",o.method==="pickup"?"✅ Collected":"✅ Delivered","wa"],["cancelled","❌ Cancelled","x"],["shifted","🔄 Shifted","ghost"]].map(([k,l,c])=>`<button type="button" class="btn ${c}${cur===k?" cur":""}"${c==="x"?` style="padding:11px 16px;margin:6px 6px 0 0"`:""} data-st="${o.id}|${k}">${cur===k?"● ":""}${l}</button>`).join("")};
+ return [["ordered","📦 Ordered","ghost"],["done",o.method==="walkin"?"✅ Sold in store":o.method==="pickup"?"✅ Collected":"✅ Delivered","wa"],["cancelled","❌ Cancelled","x"],["shifted","🔄 Shifted","ghost"]].map(([k,l,c])=>`<button type="button" class="btn ${c}${cur===k?" cur":""}"${c==="x"?` style="padding:11px 16px;margin:6px 6px 0 0"`:""} data-st="${o.id}|${k}">${cur===k?"● ":""}${l}</button>`).join("")};
 async function stockMove(){try{await pullStock()}catch(e){}} /* stock now moves automatically on the server */
 async function setStatus(o,k){
  if(!can("status"))return toast("Only admin can change order status");
@@ -423,7 +423,7 @@ hr{border:0;border-top:1px dashed #000;margin:6px 0}.tot{font-size:14px;font-wei
 <div class="r"><span>Date</span><span>${esc(new Date(o.date).toLocaleString())}</span></div>
 <div>Customer: ${esc(o.customer||"-")}</div><div>Phone: ${esc(o.phone||"-")}</div>
 ${o.area?`<div>Area: ${esc(o.area)}</div>`:""}<div>Address: ${esc(o.address||"-")}</div>
-<div>${o.method==="pickup"?"Branch pickup":"Delivery"}${o.delivery?" on "+esc(o.delivery):""}</div><hr>
+<div>${o.method==="walkin"?"Walk-in":o.method==="pickup"?"Branch pickup":"Delivery"}${o.delivery?" on "+esc(o.delivery):""}</div><hr>
 ${rows}<hr>
 <div class="r tot"><span>TOTAL</span><span>${esc(money(o.total,cur))}</span></div>
 <div>Payment: ${esc(o.payment||"-")}</div>
@@ -499,7 +499,7 @@ async function renderOrders(){
  $("undel").innerHTML=undel.length?`<div class="branchbox" style="border-left-color:var(--err);margin-bottom:12px"><b>⏳ Pending today: ${undel.length}</b>`+Object.entries(ub).map(([br,l])=>`<div style="margin-top:10px"><b>${esc(br)}</b> <span class="muted">(${l.length})</span><div class="btns"><button type="button" class="btn wa" data-pl="${esc(br)}">📣 Send list to group</button></div>`+l.map(o=>`<div class="muted">• ${esc(o.customer||"-")} • ${esc(o.phone||"-")} • ${esc(money(o.total,o.currency||""))} • ${stHtml(o)}</div>`).join("")+`</div>`).join("")+`</div>`:`<p class="muted">✅ No pending orders today.</p>`;
  const sales=Object.keys(byCur).length?Object.entries(byCur).map(([c,v])=>esc(money(v,c))).join("<br>"):esc(money(0));
  $("stats").innerHTML=`<div><b>${orders.length}</b>Total orders</div><div><b>${orders.filter(o=>new Date(o.date).toDateString()===today).length}</b>Today</div><div><b style="color:${undel.length?"var(--err)":"var(--green)"}">${undel.length}</b>Pending today</div><div><b>${sold("10")}</b>10 L sold</div><div><b>${sold("20")}</b>20 L sold</div><div><b>${sales}</b>Total sales</div>`;
- $("olist").innerHTML=list.length?list.map(o=>`<details class="order"><summary><b>${esc(o.customer||"-")}</b> → ${esc(o.branch)} • ${esc(money(o.total,o.currency||""))}<div class="muted">${new Date(o.date).toLocaleString()} • ${o.sent?"Sent on WhatsApp":"Saved only"} • ${o.method==="pickup"?"🏪 Branch pickup":"🚚 Delivery"} • ${stHtml(o)}${o.status==="cancelled"&&o.reason?": "+esc(o.reason):""}</div></summary><pre>${esc(cleanTicket(o.ticket))}</pre><div class="btns">${stBtns(o)}<button type="button" class="btn" data-rc="${o.id}">🧾 Print Receipt</button><button type="button" class="btn wa" data-re="${o.id}">Send to Branch Again</button><button type="button" class="btn ghost" data-cp="${o.id}">Copy</button><button type="button" class="btn x adm" data-del="${o.id}">Delete</button></div></details>`).join("")
+ $("olist").innerHTML=list.length?list.map(o=>`<details class="order"><summary><b>${esc(o.customer||"-")}</b> → ${esc(o.branch)} • ${esc(money(o.total,o.currency||""))}<div class="muted">${new Date(o.date).toLocaleString()} • ${o.sent?"Sent on WhatsApp":"Saved only"} • ${o.method==="walkin"?"🛒 Walk-in":o.method==="pickup"?"🏪 Branch pickup":"🚚 Delivery"} • ${stHtml(o)}${o.status==="cancelled"&&o.reason?": "+esc(o.reason):""}</div></summary><pre>${esc(cleanTicket(o.ticket))}</pre><div class="btns">${stBtns(o)}<button type="button" class="btn" data-rc="${o.id}">🧾 Print Receipt</button><button type="button" class="btn wa" data-re="${o.id}">Send to Branch Again</button><button type="button" class="btn ghost" data-cp="${o.id}">Copy</button><button type="button" class="btn x adm" data-del="${o.id}">Delete</button></div></details>`).join("")
   :`<p class="muted">${q?"No records match your search.":"No records yet. Orders you save or send will appear here."}</p>`;
  const find=id=>orders.find(x=>String(x.id)===String(id));
  $("olist").querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{if(confirm("Delete this record?")){try{await delOrder(find(b.dataset.del).id)}catch(e){return toast(errMsg(e))}renderOrders();toast("Record deleted")}});
@@ -515,7 +515,7 @@ function download(name,text,type){const u=URL.createObjectURL(new Blob([text],{t
 $("expJson").onclick=async()=>{await renderOrders();download(`afaf-backup-${new Date().toISOString().slice(0,10)}.json`,JSON.stringify({app:"afaf",orders,branches,stock,currency,countries,country},null,1),"application/json");toast("Backup downloaded")};
 $("expCsv").onclick=async()=>{await renderOrders();if(!orders.length)return toast("No records to export");
  const h=["Date","Customer","Phone","Type","Branch","Area","Address","10L Qty","10L Rate","20L Qty","20L Rate","Total","Currency","Payment","Delivery","NTN/CNIC","Notes","Method","Status","Cancel Reason"];
- const r=orders.map(o=>{const g=k=>(o.items||[]).find(i=>i.k===k)||{qty:0,rate:0};return[new Date(o.date).toLocaleString(),o.customer,o.phone,o.type,o.branch,o.area,o.address,g("10").qty,g("10").rate,g("20").qty,g("20").rate,o.total,cleanCur(o.currency),o.payment,o.delivery,o.ntn,o.notes,o.method==="pickup"?"Branch pickup":"Delivery",o.status==="done"?"Done":o.status==="cancelled"?"Cancelled":o.status==="shifted"?"Shifted":"Ordered",o.reason||""]});
+ const r=orders.map(o=>{const g=k=>(o.items||[]).find(i=>i.k===k)||{qty:0,rate:0};return[new Date(o.date).toLocaleString(),o.customer,o.phone,o.type,o.branch,o.area,o.address,g("10").qty,g("10").rate,g("20").qty,g("20").rate,o.total,cleanCur(o.currency),o.payment,o.delivery,o.ntn,o.notes,o.method==="walkin"?"Walk-in":o.method==="pickup"?"Branch pickup":"Delivery",o.status==="done"?"Done":o.status==="cancelled"?"Cancelled":o.status==="shifted"?"Shifted":"Ordered",o.reason||""]});
  download(`afaf-orders-${new Date().toISOString().slice(0,10)}.csv`,"﻿"+[h,...r].map(x=>x.map(v=>`"${String(v??"").replace(/"/g,'""')}"`).join(",")).join("\n"),"text/csv");toast("Excel file downloaded")};
 $("impBtn").onclick=()=>$("imp").click();
 $("imp").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
@@ -752,5 +752,6 @@ addEventListener("online",net);addEventListener("offline",net);
  catch(e){showAuth();if(!(e&&e.auth))$("aErr").textContent=errMsg(e)+" Please log in again when you are online."}
 })();
 </script>
+<script src="features.js"></script>
 </body>
 </html>
