@@ -16,11 +16,53 @@ const boxes=l=>{const p=l.filter(isPend);return`<div class="stats"><div><b>${p.f
 const det=(k,title,l)=>`<details data-k="${esc(k)}"><summary>${title} (${l.length})</summary>${l.map(line).join("")||'<p class="muted">None.</p>'}</details>`;
 async function renderDash(){
  let l;try{l=await loadOrders()}catch(e){return toast("Could not load records. Check the internet.")}
+ sales=l;renderCharts();
  const open=new Set([...document.querySelectorAll("#dBody details[open]")].map(d=>d.dataset.k));
  const names=[...new Set([...visible().map(b=>b.name),...l.map(o=>o.branch)])];
  $("dBody").innerHTML=(isAdmin()?"<b>All branches</b>"+boxes(l):"")+names.map(n=>{const m=l.filter(o=>o.branch===n),p=m.filter(isPend),s=st(n);
   return`<div class="branchbox"><b>🏪 ${esc(n)}</b><div class="muted">Stock: ${PRODUCTS.map(x=>esc(x.name)+": "+s[x.k]).join(" • ")}</div>${boxes(m)}${det(n+"t","Today pending orders",p.filter(o=>isToday(o.date)))}${det(n+"a","All pending orders",p)}${det(n+"d","Delivered orders",m.filter(isDone))}</div>`}).join("");
  document.querySelectorAll("#dBody details").forEach(d=>d.open=open.has(d.dataset.k))}
+
+/* ----- Logo watermark: sits on top but ignores taps and clicks ----- */
+const css=document.createElement("style");
+css.textContent='body::after{content:"";position:fixed;inset:0;z-index:55;pointer-events:none;background:url(logo.png) center/min(72vw,460px) no-repeat;opacity:.08}@media print{body::after{display:none}}.bar{display:grid;grid-template-columns:minmax(64px,30%) 1fr 48px;gap:8px;align-items:center;font-size:13px;margin:4px 0}.bar i{display:block;height:12px;border-radius:4px;background:var(--green)}.bar.p20 i{background:var(--gold)}';
+document.head.appendChild(css);
+
+/* ----- Sales charts (cancelled orders are not counted) ----- */
+const ch=document.createElement("div");
+ch.innerHTML='<h2>📈 Sales trends</h2><div class="row"><div><label>Period</label><select id="tPer"><option value="d">Daily (last 14 days)</option><option value="m">Monthly (last 12 months)</option><option value="y">Yearly (last 5 years)</option></select></div><div><label>Branch</label><select id="tBr"></select></div></div><div id="tOut"></div>';
+$("dash").appendChild(ch);
+let sales=[];
+const keyOf=(d,p)=>day(d).slice(0,p==="d"?10:p==="m"?7:4);
+function buckets(p){const n=p==="d"?14:p==="m"?12:5,now=new Date();return Array.from({length:n},(_,i)=>{const b=n-1-i,d=p==="d"?new Date(now.getFullYear(),now.getMonth(),now.getDate()-b):p==="m"?new Date(now.getFullYear(),now.getMonth()-b,1):new Date(now.getFullYear()-b,0,1);
+ return{k:keyOf(d,p),label:d.toLocaleDateString("en-GB",p==="d"?{day:"numeric",month:"short"}:p==="m"?{month:"short",year:"2-digit"}:{year:"numeric"})}})}
+const qty=(l,k)=>l.reduce((s,o)=>s+(o.items||[]).filter(i=>i.k===k).reduce((a,i)=>a+(+i.qty||0),0),0);
+const bar=(label,v,max,c="")=>`<div class="bar ${c}"><span>${esc(label)}</span><span><i style="width:${max?v/max*100:0}%"></i></span><b>${v}</b></div>`;
+function renderCharts(){
+ const own=visible().map(b=>b.name),cur=$("tBr").value,p=$("tPer").value;
+ $("tBr").innerHTML=(isAdmin()?'<option value="">All branches</option>':"")+own.map(n=>`<option>${esc(n)}</option>`).join("");
+ if(own.includes(cur))$("tBr").value=cur;
+ const br=$("tBr").value,l=sales.filter(o=>o.status!=="cancelled"&&(!br||o.branch===br)),bs=buckets(p),word={d:"today",m:"this month",y:"this year"}[p];
+ const now=l.filter(o=>keyOf(o.date,p)===bs.at(-1).k),before=l.filter(o=>keyOf(o.date,p)===bs.at(-2).k);
+ const rank=PRODUCTS.map(x=>({...x,n:qty(now,x.k),was:qty(before,x.k)})).sort((a,b)=>b.n-a.n);
+ const tie=rank[0].n===rank[1]?.n;
+ let h=`<div class="branchbox"><b>🔥 Trending ${word}: ${!rank[0].n?"no sales yet":tie?"both sizes are level":esc(rank[0].name)}</b>${rank.map(r=>`<div class="muted">${esc(r.name)}: ${r.n} sold (previous ${p==="d"?"day":p==="m"?"month":"year"}: ${r.was}) ${r.n>r.was?"▲":r.n<r.was?"▼":""}</div>`).join("")}</div>`;
+ PRODUCTS.forEach(x=>{const v=bs.map(b=>qty(l.filter(o=>keyOf(o.date,p)===b.k),x.k)),max=Math.max(...v);
+  h+=`<h2 style="margin-top:16px">🛢️ ${esc(x.name)}</h2>`+bs.map((b,i)=>bar(b.label,v[i],max,"p"+x.k)).join("")});
+ if(isAdmin()&&!br){h+=`<h2 style="margin-top:16px">🏪 Branches ${word}</h2>`;
+  PRODUCTS.forEach(x=>{const v=own.map(n=>qty(now.filter(o=>o.branch===n),x.k)),max=Math.max(0,...v);h+=`<label>${esc(x.name)}</label>`+own.map((n,i)=>bar(n,v[i],max,"p"+x.k)).join("")})}
+ $("tOut").innerHTML=h}
+$("tPer").onchange=$("tBr").onchange=renderCharts;
+
+/* ----- Background video: muted, behind everything, works offline ----- */
+const vid=document.createElement("video");
+vid.muted=vid.defaultMuted=vid.autoplay=vid.loop=vid.playsInline=true;vid.setAttribute("muted","");vid.setAttribute("playsinline","");vid.setAttribute("aria-hidden","true");
+vid.style.cssText="position:fixed;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;object-position:30% center;z-index:-1;pointer-events:none";
+document.body.prepend(vid);
+const glass=document.createElement("style");glass.textContent="section,.authbox{background:color-mix(in srgb,var(--card) 88%,transparent)}#auth{background:transparent}";document.head.appendChild(glass);
+const play=()=>vid.play().catch(()=>{});
+fetch("intro.mp4").then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>{vid.src=URL.createObjectURL(b);play()}).catch(()=>{});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)play()});addEventListener("pointerdown",play,{once:true});
 
 /* ----- Walk-in sales ----- */
 addTab("walk","🛒 Walk-in",`<h2>🛒 Walk-in sale (in store)</h2><label>Branch</label><select id="wBr"></select>
@@ -61,7 +103,9 @@ $("settings").appendChild(box);
 const due=document.createElement("button");due.type="button";due.className="inst";due.hidden=true;due.textContent="☁️ Back up today";document.querySelector("header").appendChild(due);
 async function build(){
  if(!isAdmin())throw new Error("Only the admin can back up");
- await pull();const all=await allOrders(); /* fails instead of saving a partial backup */
+ if(!navigator.onLine)throw new Error("Connect to the internet to back up");const before=window.lastCached;
+ await pull();const all=await allOrders();
+ if(window.lastCached!==before)throw new Error("Could not reach the server. Try the backup again."); /* fails instead of saving a partial backup */
  return JSON.stringify({app:"afaf",createdAt:new Date().toISOString(),orders:all,pendingOrders:all.filter(isPend),deliveredOrders:all.filter(isDone),branches,stock,currency,countries,country,accounts:users,receipt:{paper:LS.get("paper"),footer:LS.get("rfoot")}},null,1)}
 $("fbDl").onclick=async()=>{try{download(`afaf-full-backup-${day(Date.now())}.json`,await build(),"application/json");toast("Full backup downloaded")}catch(e){toast(errMsg(e))}};
 let token="",exp=0,client=null,running=false;

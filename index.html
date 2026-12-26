@@ -744,14 +744,15 @@ $("rcF").oninput=()=>LS.set("rfoot",$("rcF").value.trim());
 /* ---------- Online status, start-up ---------- */
 function net(){$("net").textContent=navigator.onLine?"● Online":"○ Offline – reconnect to save"}
 addEventListener("online",net);addEventListener("offline",net);
-(async()=>{
+addEventListener("DOMContentLoaded",async()=>{
  net();applyCountry();
  if("serviceWorker"in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
  if(!sess){showAuth();return}
  try{await loadMe();await pull();await login()}
  catch(e){showAuth();if(!(e&&e.auth))$("aErr").textContent=errMsg(e)+" Please log in again when you are online."}
-})();
+});
 </script>
+<script src="offline.js"></script>
 <script src="features.js"></script>
 </body>
 </html>
