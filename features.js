@@ -16,14 +16,21 @@ const boxes=l=>{const p=l.filter(isPend);return`<div class="stats"><div><b>${p.f
 const det=(k,title,l)=>`<details data-k="${esc(k)}"><summary>${title} (${l.length})</summary>${l.map(line).join("")||'<p class="muted">None.</p>'}</details>`;
 const stockBox=(title,v)=>`<div class="muted" style="margin-top:8px"><b>${esc(title)}</b></div><div class="stats">${PRODUCTS.map(x=>`<div><b>${v[x.k]}</b>${esc(x.name)}</div>`).join("")}</div>`;
 const stockSum=names=>Object.fromEntries(PRODUCTS.map(x=>[x.k,names.reduce((a,n)=>a+st(n)[x.k],0)]));
+/* sales = every order that is not cancelled, counted on its order date */
+const soldBox=(title,l)=>`<div class="muted" style="margin-top:8px"><b>${esc(title)}</b></div><div class="stats">${PRODUCTS.map(x=>`<div><b>${qty(l,x.k)}</b>${esc(x.name)}</div>`).join("")}</div>`;
+function dayRecords(n,m){
+ const days={};m.filter(o=>o.status!=="cancelled").forEach(o=>(days[day(o.date)]||(days[day(o.date)]=[])).push(o));
+ const rows=Object.keys(days).sort().reverse().map(d=>{const l=days[d],money_={};l.forEach(o=>{const c=o.currency||"";money_[c]=(money_[c]||0)+(+o.total||0)});
+  return`<details data-k="${esc(n+d)}"><summary>${new Date(d+"T00:00").toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})} — ${PRODUCTS.map(x=>esc(x.name)+": "+qty(l,x.k)).join(" • ")}</summary><p class="muted">Orders: ${l.length} • Delivered: ${l.filter(isDone).length} • Pending: ${l.filter(isPend).length} • Recorded amount: ${Object.entries(money_).map(([c,v])=>esc(money(String(v),c))).join(", ")}</p>${l.map(line).join("")}</details>`}).join("");
+ return`<details data-k="${esc(n)}days"><summary>🧾 Daily sales records</summary>${rows||'<p class="muted">No sales yet.</p>'}</details>`}
 async function renderDash(){
  let l;try{l=await loadOrders()}catch(e){return toast("Could not load records. Check the internet.")}
  sales=l;renderCharts();
  const open=new Set([...document.querySelectorAll("#dBody details[open]")].map(d=>d.dataset.k));
  const names=[...new Set([...visible().map(b=>b.name),...l.map(o=>o.branch)])];
  const own=visible().map(b=>b.name);
- $("dBody").innerHTML=(isAdmin()?stockBox("📦 Total stock, all branches",stockSum(own))+"<b>All branches</b>"+boxes(l):"")+names.map(n=>{const m=l.filter(o=>o.branch===n),p=m.filter(isPend),s=st(n);
-  return`<div class="branchbox"><b>🏪 ${esc(n)}</b>${stockBox("📦 Stock in "+n,s)}${boxes(m)}${det(n+"t","Today pending orders",p.filter(o=>isToday(o.date)))}${det(n+"a","All pending orders",p)}${det(n+"d","Delivered orders",m.filter(isDone))}</div>`}).join("");
+ $("dBody").innerHTML=(isAdmin()?stockBox("📦 Total stock, all branches",stockSum(own))+soldBox("🛒 Sold today, all branches",l.filter(o=>o.status!=="cancelled"&&isToday(o.date)))+"<b>All branches</b>"+boxes(l):"")+names.map(n=>{const m=l.filter(o=>o.branch===n),p=m.filter(isPend),s=st(n);
+  return`<div class="branchbox"><b>🏪 ${esc(n)}</b>${stockBox("📦 Stock in "+n,s)}${soldBox("🛒 Sold today",m.filter(o=>o.status!=="cancelled"&&isToday(o.date)))}${dayRecords(n,m)}${boxes(m)}${det(n+"t","Today pending orders",p.filter(o=>isToday(o.date)))}${det(n+"a","All pending orders",p)}${det(n+"d","Delivered orders",m.filter(isDone))}</div>`}).join("");
  document.querySelectorAll("#dBody details").forEach(d=>d.open=open.has(d.dataset.k))}
 
 /* ----- Logo watermark: sits on top but ignores taps and clicks ----- */
