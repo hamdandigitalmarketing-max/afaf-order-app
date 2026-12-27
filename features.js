@@ -14,13 +14,16 @@ addTab("dash","📊 Dashboard",'<h2>📊 Dashboard</h2><div id="dBody"></div>');
 const line=o=>`<div class="order"><b>${esc(o.customer||"-")}</b> • ${esc(o.phone||"-")}<div class="muted">${new Date(o.date).toLocaleString()} • ${esc(itemsTxt(o))} • ${esc(money(o.total,o.currency||""))} • ${esc(stHtml(o))}</div></div>`;
 const boxes=l=>{const p=l.filter(isPend);return`<div class="stats"><div><b>${p.filter(o=>isToday(o.date)).length}</b>Today pending</div><div><b>${p.length}</b>All pending</div><div><b>${l.filter(o=>isDone(o)&&o.method!=="walkin").length}</b>Delivered / collected</div><div><b>${l.filter(o=>o.method==="walkin"&&isDone(o)&&isToday(o.date)).length}</b>Walk-in today</div></div>`};
 const det=(k,title,l)=>`<details data-k="${esc(k)}"><summary>${title} (${l.length})</summary>${l.map(line).join("")||'<p class="muted">None.</p>'}</details>`;
+const stockBox=(title,v)=>`<div class="muted" style="margin-top:8px"><b>${esc(title)}</b></div><div class="stats">${PRODUCTS.map(x=>`<div><b>${v[x.k]}</b>${esc(x.name)}</div>`).join("")}</div>`;
+const stockSum=names=>Object.fromEntries(PRODUCTS.map(x=>[x.k,names.reduce((a,n)=>a+st(n)[x.k],0)]));
 async function renderDash(){
  let l;try{l=await loadOrders()}catch(e){return toast("Could not load records. Check the internet.")}
  sales=l;renderCharts();
  const open=new Set([...document.querySelectorAll("#dBody details[open]")].map(d=>d.dataset.k));
  const names=[...new Set([...visible().map(b=>b.name),...l.map(o=>o.branch)])];
- $("dBody").innerHTML=(isAdmin()?"<b>All branches</b>"+boxes(l):"")+names.map(n=>{const m=l.filter(o=>o.branch===n),p=m.filter(isPend),s=st(n);
-  return`<div class="branchbox"><b>🏪 ${esc(n)}</b><div class="muted">Stock: ${PRODUCTS.map(x=>esc(x.name)+": "+s[x.k]).join(" • ")}</div>${boxes(m)}${det(n+"t","Today pending orders",p.filter(o=>isToday(o.date)))}${det(n+"a","All pending orders",p)}${det(n+"d","Delivered orders",m.filter(isDone))}</div>`}).join("");
+ const own=visible().map(b=>b.name);
+ $("dBody").innerHTML=(isAdmin()?stockBox("📦 Total stock, all branches",stockSum(own))+"<b>All branches</b>"+boxes(l):"")+names.map(n=>{const m=l.filter(o=>o.branch===n),p=m.filter(isPend),s=st(n);
+  return`<div class="branchbox"><b>🏪 ${esc(n)}</b>${stockBox("📦 Stock in "+n,s)}${boxes(m)}${det(n+"t","Today pending orders",p.filter(o=>isToday(o.date)))}${det(n+"a","All pending orders",p)}${det(n+"d","Delivered orders",m.filter(isDone))}</div>`}).join("");
  document.querySelectorAll("#dBody details").forEach(d=>d.open=open.has(d.dataset.k))}
 
 /* ----- Logo watermark: sits on top but ignores taps and clicks ----- */
