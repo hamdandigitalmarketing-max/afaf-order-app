@@ -137,9 +137,6 @@ img,video,canvas,svg{max-width:100%;height:auto}
 <div id="undel"></div>
 <input id="q" placeholder="Search customer, phone, branch…">
 <div id="olist"></div>
-<div class="adm"><h2 style="margin-top:18px">💾 Backup</h2>
-<p class="muted">Records are stored online and shared with the admin. Download a backup to keep a copy.</p>
-<div class="btns"><button class="btn" id="expJson">Download Backup (.json)</button><button class="btn ghost" id="expCsv">Export to Excel (.csv)</button><button class="btn ghost" id="impBtn">Restore Backup</button><input type="file" id="imp" accept=".json,.txt,application/json,text/plain" hidden><button class="btn x" id="clear" style="margin-top:6px">Delete All Records</button></div></div>
 </section>
 
 <section id="stock"><h2>🛢️ Remaining Stock by Branch</h2>
@@ -167,6 +164,9 @@ img,video,canvas,svg{max-width:100%;height:auto}
 <div id="mine"><h2 style="margin-top:18px">🔐 My Account</h2><p class="muted" id="meInfo"></p>
 <div class="row"><div><label>Current password</label><input id="pwOld" type="password" autocomplete="current-password"></div><div><label>New password</label><input id="pwNew" type="password" autocomplete="new-password"></div></div>
 <div class="btns"><button type="button" class="btn" id="pwSave">Change Password</button></div></div>
+<div class="adm"><h2 style="margin-top:18px">💾 Backup</h2>
+<p class="muted">Records are stored online and shared with the admin. Download a backup to keep a copy.</p>
+<div class="btns"><button class="btn" id="expJson">Download Backup (.json)</button><button class="btn ghost" id="expCsv">Export to Excel (.csv)</button><button class="btn ghost" id="impBtn">Restore Backup</button><input type="file" id="imp" accept=".json,.txt,application/json,text/plain" hidden><button class="btn x" id="clear" style="margin-top:6px">Delete All Records</button></div></div>
 </section>
 </main>
 <div id="auth" hidden><div style="max-width:420px;margin:0 auto 12px;text-align:center"><button type="button" class="inst" hidden>⬇️ Install App on this device</button></div><div class="authbox"><img class="logo" src="logo.png" alt="Afaf Cooking Oil logo" width="46" height="46"><h2 id="aTitle" style="justify-content:center"></h2><p class="muted" id="aSub"></p>
@@ -489,23 +489,32 @@ $("savePrint").onclick=()=>saveOrder(false,true);
 
 /* ---------- Records ---------- */
 async function loadOrders(){return(await allOrders()).filter(o=>isAdmin()||(isOp()&&o.branch===me.branch)).sort((x,y)=>y.id-x.id)}
+/* one-tap delivery confirmation: saves the status only, never opens WhatsApp */
+const cfBtn=o=>can("status")&&o.status!=="done"&&o.status!=="cancelled"?`<button type="button" class="btn wa" data-cf="${o.id}">✔ Confirm delivered</button>`:"";
+async function confirmDelivered(o,b){
+ if(!can("status"))return toast("Only admin can change order status");
+ if(!confirm("Confirm delivery to "+(o.customer||"this customer")+"?"))return;
+ b.disabled=true;o.status="done";delete o.reason;o.receivedBy=o.receivedBy||o.customer||"";o.doneDate=new Date().toISOString();
+ try{await updOrder(o);toast("Delivery confirmed ✓")}catch(e){toast(errMsg(e))}
+ await renderOrders()}
 async function renderOrders(){
  try{orders=await loadOrders()}catch(e){toast("Could not load records. Check the internet.")}
  const q=$("q").value.toLowerCase().trim(),today=new Date().toDateString();
  const list=orders.filter(o=>!q||[o.customer,o.phone,o.branch,o.area,o.address].join(" ").toLowerCase().includes(q));
  const sold=k=>orders.filter(o=>o.status!=="cancelled").reduce((s,o)=>s+(((o.items||[]).find(i=>i.k===k)||{}).qty||0),0);
  const byCur={};orders.forEach(o=>{if(o.status==="cancelled")return;const c=cleanCur(o.currency);byCur[c]=(byCur[c]||0)+(+o.total||0)});
- const undel=orders.filter(o=>new Date(o.date).toDateString()===today&&o.status!=="done"&&o.status!=="cancelled"),ub={};undel.forEach(o=>(ub[o.branch]=ub[o.branch]||[]).push(o));
- $("undel").innerHTML=undel.length?`<div class="branchbox" style="border-left-color:var(--err);margin-bottom:12px"><b>⏳ Pending today: ${undel.length}</b>`+Object.entries(ub).map(([br,l])=>`<div style="margin-top:10px"><b>${esc(br)}</b> <span class="muted">(${l.length})</span><div class="btns"><button type="button" class="btn wa" data-pl="${esc(br)}">📣 Send list to group</button></div>`+l.map(o=>`<div class="muted">• ${esc(o.customer||"-")} • ${esc(o.phone||"-")} • ${esc(money(o.total,o.currency||""))} • ${stHtml(o)}</div>`).join("")+`</div>`).join("")+`</div>`:`<p class="muted">✅ No pending orders today.</p>`;
+ const undel=orders.filter(o=>o.status!=="done"&&o.status!=="cancelled"),ub={};undel.forEach(o=>(ub[o.branch]=ub[o.branch]||[]).push(o));
+ $("undel").innerHTML=undel.length?`<div class="branchbox" style="border-left-color:var(--err);margin-bottom:12px"><b>⏳ Pending orders (not delivered): ${undel.length}</b>`+Object.entries(ub).map(([br,l])=>`<div style="margin-top:10px"><b>${esc(br)}</b> <span class="muted">(${l.length})</span><div class="btns"><button type="button" class="btn wa" data-pl="${esc(br)}">📣 Send list to group</button></div>`+l.map(o=>`<div style="margin-top:8px"><div class="muted">• ${esc(o.customer||"-")} • ${esc(o.phone||"-")} • ${esc((o.items||[]).map(i=>i.name+" × "+i.qty).join(", "))} • ${esc(money(o.total,o.currency||""))} • ${new Date(o.date).toLocaleDateString()} • ${stHtml(o)}</div>${cfBtn(o)}</div>`).join("")+`</div>`).join("")+`</div>`:`<p class="muted">✅ No pending orders.</p>`;
  const sales=Object.keys(byCur).length?Object.entries(byCur).map(([c,v])=>esc(money(v,c))).join("<br>"):esc(money(0));
- $("stats").innerHTML=`<div><b>${orders.length}</b>Total orders</div><div><b>${orders.filter(o=>new Date(o.date).toDateString()===today).length}</b>Today</div><div><b style="color:${undel.length?"var(--err)":"var(--green)"}">${undel.length}</b>Pending today</div><div><b>${sold("10")}</b>10 L sold</div><div><b>${sold("20")}</b>20 L sold</div><div><b>${sales}</b>Total sales</div>`;
- $("olist").innerHTML=list.length?list.map(o=>`<details class="order"><summary><b>${esc(o.customer||"-")}</b> → ${esc(o.branch)} • ${esc(money(o.total,o.currency||""))}<div class="muted">${new Date(o.date).toLocaleString()} • ${o.sent?"Sent on WhatsApp":"Saved only"} • ${o.method==="walkin"?"🛒 Walk-in":o.method==="pickup"?"🏪 Branch pickup":"🚚 Delivery"} • ${stHtml(o)}${o.status==="cancelled"&&o.reason?": "+esc(o.reason):""}</div></summary><pre>${esc(cleanTicket(o.ticket))}</pre><div class="btns">${stBtns(o)}<button type="button" class="btn" data-rc="${o.id}">🧾 Print Receipt</button><button type="button" class="btn wa" data-re="${o.id}">Send to Branch Again</button><button type="button" class="btn ghost" data-cp="${o.id}">Copy</button><button type="button" class="btn x adm" data-del="${o.id}">Delete</button></div></details>`).join("")
+ $("stats").innerHTML=`<div><b>${orders.length}</b>Total orders</div><div><b>${orders.filter(o=>new Date(o.date).toDateString()===today).length}</b>Today</div><div><b style="color:${undel.length?"var(--err)":"var(--green)"}">${undel.length}</b>Pending</div><div><b>${sold("10")}</b>10 L sold</div><div><b>${sold("20")}</b>20 L sold</div><div><b>${sales}</b>Total sales</div>`;
+ $("olist").innerHTML=list.length?list.map(o=>`<details class="order"><summary><b>${esc(o.customer||"-")}</b> → ${esc(o.branch)} • ${esc(money(o.total,o.currency||""))}<div class="muted">${new Date(o.date).toLocaleString()} • ${o.sent?"Sent on WhatsApp":"Saved only"} • ${o.method==="walkin"?"🛒 Walk-in":o.method==="pickup"?"🏪 Branch pickup":"🚚 Delivery"} • ${stHtml(o)}${o.status==="cancelled"&&o.reason?": "+esc(o.reason):""}</div></summary><pre>${esc(cleanTicket(o.ticket))}</pre><div class="btns">${cfBtn(o)}${stBtns(o)}<button type="button" class="btn" data-rc="${o.id}">🧾 Print Receipt</button><button type="button" class="btn wa" data-re="${o.id}">Send to Branch Again</button><button type="button" class="btn ghost" data-cp="${o.id}">Copy</button><button type="button" class="btn x adm" data-del="${o.id}">Delete</button></div></details>`).join("")
   :`<p class="muted">${q?"No records match your search.":"No records yet. Orders you save or send will appear here."}</p>`;
  const find=id=>orders.find(x=>String(x.id)===String(id));
  $("olist").querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{if(confirm("Delete this record?")){try{await delOrder(find(b.dataset.del).id)}catch(e){return toast(errMsg(e))}renderOrders();toast("Record deleted")}});
  $("olist").querySelectorAll("[data-cp]").forEach(b=>b.onclick=()=>copyText(cleanTicket(find(b.dataset.cp).ticket)).then(()=>toast("Copied ✓"),()=>toast("Copy blocked by browser")));
  $("olist").querySelectorAll("[data-rc]").forEach(b=>b.onclick=()=>{const o=find(b.dataset.rc);if(o)printReceipt(o,window.open("","_blank"))});
  $("olist").querySelectorAll("[data-st]").forEach(b=>b.onclick=()=>{const[id,k]=b.dataset.st.split("|"),o=find(id);if(o)setStatus(o,k)});
+ document.querySelectorAll("#undel [data-cf],#olist [data-cf]").forEach(b=>b.onclick=()=>{const o=find(b.dataset.cf);if(o)confirmDelivered(o,b)});
  $("undel").querySelectorAll("[data-pl]").forEach(b=>b.onclick=()=>{const n=b.dataset.pl,br=branches.find(x=>x.name===n),l=undel.filter(o=>o.branch===n);
   const pm=pendingMsg(n,l),u=waUrl(br?br.wa:"",pm);waCopy(pm);const w=window.open(u,"_blank");if(!w)location.href=u});
  $("olist").querySelectorAll("[data-re]").forEach(b=>b.onclick=()=>{const o=find(b.dataset.re),br=branches.find(x=>x.name===o.branch);const tk=cleanTicket(o.ticket),u=waUrl(br?br.wa:"",tk);waCopy(tk);if(!window.open(u,"_blank"))location.href=u})}

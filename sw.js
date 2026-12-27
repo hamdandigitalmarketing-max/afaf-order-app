@@ -1,4 +1,4 @@
-const C="afaf-v21";
+const C="afaf-v22";
 self.addEventListener("install",e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(["./","index.html","./manifest.json","./icon-192.png","./icon-512.png","./logo.png","./offline.js","./features.js","./intro.mp4"])));self.skipWaiting()});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))));self.clients.claim()});
 /* open instantly from the saved copy, then refresh that copy in the background */
